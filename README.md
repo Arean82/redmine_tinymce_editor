@@ -48,10 +48,9 @@
    cd /path/to/redmine/plugins
    git clone https://github.com/Arean82/redmine_tinymce_editor.git
    ```
-2. Install gems and run plugin migrations (for Presence & Read Receipts):
+2. Run plugin migrations (for Presence & Read Receipts; no extra gems or `tinymce-rails` needed):
    ```bash
    cd /path/to/redmine
-   bundle install
    bundle exec rake redmine:plugins:migrate RAILS_ENV=production
    ```
 3. Restart Redmine:
@@ -69,6 +68,19 @@
 | :--- | :--- |
 | **Mode Switch Tab** | Enables/disables the tab bar to switch between Visual and Markup modes. |
 | **Dark Mode** | Applies the dark editor skin (`oxide-dark`) to match dark Redmine themes. |
+| **TinyMCE GPL Key** | `license_key: 'gpl'` is preconfigured in `RedmineTinymceEditor.js` for TinyMCE `8.12.0` (no Cloud API key required). |
+
+---
+
+## Development & Testing
+
+For plugin developers running linting or JS unit tests:
+```bash
+cd /path/to/redmine/plugins/redmine_tinymce_editor
+npm install
+npm run eslint
+npm test
+```
 
 ---
 

@@ -1,2 +1,2 @@
-gem 'tinymce-rails', '~> 8.10.2'
-gem 'tinymce-rails-langs', '~> 8.20260708'
+# TinyMCE 8.12.0 is pre-built and vendored in assets/javascripts/tinymce/
+# No tinymce-rails gem is required.
