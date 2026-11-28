@@ -10,8 +10,10 @@
   .tinymce-badge-optional { background: #dbeafe; color: #1e40af; }
   .tinymce-badge-nice { background: #dcfce7; color: #166534; }
   .tinymce-plugin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-  .tinymce-plugin-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; }
-  .tinymce-plugin-item label { font-weight: 600; font-size: 12.5px; color: #1e293b; cursor: pointer; display: block; margin: 0; float: none; width: auto; text-align: left; }
+  .tinymce-plugin-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; }
+  .tinymce-plugin-item input[type="checkbox"] { margin: 2px 0 0 0 !important; flex-shrink: 0; }
+  .tabular .tinymce-plugin-item label,
+  .tinymce-plugin-item label { font-weight: 600 !important; font-size: 12.5px !important; color: #1e293b !important; cursor: pointer; display: block !important; margin: 0 !important; float: none !important; width: auto !important; text-align: left !important; }
   .tinymce-plugin-desc { font-size: 11px; color: #64748b; margin-top: 2px; line-height: 1.3; }
 </style>
 
@@ -116,4 +118,12 @@
       </div>
     </div>
   <% end %>
+
+  <div class="tinymce-cat-card">
+    <div class="tinymce-cat-header">
+      <h3 class="tinymce-cat-title">Custom Helpdesk Canned Responses</h3>
+      <span class="tinymce-badge tinymce-badge-optional">One per line: Title | Content</span>
+    </div>
+    <%= text_area_tag 'settings[canned_responses]', @settings[:canned_responses], rows: 5, style: 'width: 100%; font-family: monospace; font-size: 12px;' %>
+  </div>
 </div>

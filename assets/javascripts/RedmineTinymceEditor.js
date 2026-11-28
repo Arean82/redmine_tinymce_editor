@@ -588,14 +588,54 @@ RedmineTinymceEditor.prototype._initTinymce = function(setting) {
       }
     });
 
+    editor.ui.registry.addButton('submitform', {
+      icon: 'save',
+      tooltip: 'Submit / Save',
+      onAction: () => {
+        var form = self._jstEditorTextArea[0] && self._jstEditorTextArea[0].form;
+        if (form) {
+          editor.save();
+          if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+          } else {
+            $(form).find('input[type="submit"], button[type="submit"]').first().click();
+          }
+        }
+      }
+    });
+
+    editor.ui.registry.addAutocompleter('redmine-slash-commands', {
+      trigger: '/',
+      minChars: 0,
+      columns: 1,
+      fetch: function(pattern) {
+        var commands = [
+          { type: 'autocompleteitem', value: '<h2>Heading</h2><p></p>', text: '/h2 — Heading 2' },
+          { type: 'autocompleteitem', value: '<ul class="tox-checklist"><li>[ ] Task item</li></ul>', text: '/todo — Checklist' },
+          { type: 'autocompleteitem', value: '<table><tbody><tr><th>Column 1</th><th>Column 2</th></tr><tr><td></td><td></td></tr></tbody></table><p></p>', text: '/table — 2x2 Table' },
+          { type: 'autocompleteitem', value: '<pre class="language-markup"><code></code></pre><p></p>', text: '/code — Code Block' },
+          { type: 'autocompleteitem', value: '<hr>', text: '/hr — Divider' }
+        ];
+        var q = (pattern || '').toLowerCase();
+        return Promise.resolve(commands.filter(function(c) {
+          return !q || c.text.toLowerCase().indexOf(q) !== -1;
+        }));
+      },
+      onAction: function(api, rng, value) {
+        editor.selection.setRng(rng);
+        editor.insertContent(value);
+        api.hide();
+      }
+    });
+
     self._initDraftAutosave(editor);
   };
 
   var toolbar = (self._format === 'textile') ?
-      'styles | bold italic underline strikethrough code forecolor backcolor removeformat casechange formatpainter | link image codesample wiki attachment | bullist numlist checklist blockquote | alignleft aligncenter alignright | indent outdent | hr table toc templates footnotes math | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen' :
+      'styles | bold italic underline strikethrough code forecolor backcolor removeformat casechange formatpainter | link image codesample wiki attachment | bullist numlist checklist blockquote | alignleft aligncenter alignright | indent outdent | hr table toc templates footnotes math | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen submitform' :
       self._htmlTagAllowed ?
-      'styles | bold italic underline strikethrough code forecolor backcolor removeformat casechange formatpainter | link image codesample wiki attachment | bullist numlist checklist blockquote | alignleft aligncenter alignright | hr table toc templates footnotes math | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen' :
-      'styles | bold italic underline strikethrough code removeformat casechange formatpainter | link image codesample wiki attachment | bullist numlist checklist blockquote | hr table toc templates footnotes math | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen';
+      'styles | bold italic underline strikethrough code forecolor backcolor removeformat casechange formatpainter | link image codesample wiki attachment | bullist numlist checklist blockquote | alignleft aligncenter alignright | hr table toc templates footnotes math | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen submitform' :
+      'styles | bold italic underline strikethrough code removeformat casechange formatpainter | link image codesample wiki attachment | bullist numlist checklist blockquote | hr table toc templates footnotes math | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen submitform';
 
   var isObjectResizable = (self._format === 'textile') || self._htmlTagAllowed;
 
@@ -645,7 +685,30 @@ RedmineTinymceEditor.prototype._initTinymce = function(setting) {
     invalid_elements: 'fieldset,colgroup',
     object_resizing: isObjectResizable,
     image_dimensions: isObjectResizable,
-    paste_data_images: false,
+    paste_data_images: true,
+    images_upload_handler: function(blobInfo) {
+      return new Promise(function(resolve, reject) {
+        var csrfToken = $('meta[name="csrf-token"]').attr('content');
+        var xhr = new window.XMLHttpRequest();
+        xhr.open('POST', '/uploads.json?filename=' + encodeURIComponent(blobInfo.filename()));
+        xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+        if (csrfToken) xhr.setRequestHeader('X-CSRF-Token', csrfToken);
+        xhr.onload = function() {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            var res = JSON.parse(xhr.responseText);
+            if (res && res.upload && res.upload.token) {
+              resolve('/attachments/download/' + res.upload.id + '/' + encodeURIComponent(blobInfo.filename()));
+            } else {
+              reject('Invalid upload response');
+            }
+          } else {
+            reject('HTTP Error: ' + xhr.status);
+          }
+        };
+        xhr.onerror = function() { reject('Image upload failed'); };
+        xhr.send(blobInfo.blob());
+      });
+    },
     paste_preprocess: function(plugin, args) {
       args.content = self._cleanPastedHtml(args.content);
     }
