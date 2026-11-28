@@ -453,14 +453,149 @@ RedmineWysiwygEditor.prototype._initTinymce = function(setting) {
       }
     });
 
+    editor.ui.registry.addButton('checklist', {
+      icon: 'checklist',
+      tooltip: 'Checklist',
+      onAction: () => {
+        editor.insertContent('<ul class="tox-checklist"><li>[ ] Task item</li></ul>');
+      }
+    });
+
+    editor.ui.registry.addMenuButton('templates', {
+      icon: 'template',
+      tooltip: 'Insert Template',
+      fetch: (callback) => {
+        callback([
+          {
+            type: 'menuitem',
+            text: 'Bug Report',
+            onAction: () => {
+              editor.insertContent(
+                '<h3>Steps to Reproduce</h3><ol><li></li></ol>' +
+                '<h3>Expected Behavior</h3><p></p>' +
+                '<h3>Actual Behavior</h3><p></p>'
+              );
+            }
+          },
+          {
+            type: 'menuitem',
+            text: 'Helpdesk Response',
+            onAction: () => {
+              editor.insertContent(
+                '<p>Hello,</p><p>Thank you for contacting support.</p>' +
+                '<p><strong>Resolution:</strong> </p>' +
+                '<p>Please let us know if you need any further assistance.</p>'
+              );
+            }
+          },
+          {
+            type: 'menuitem',
+            text: 'Meeting Notes',
+            onAction: () => {
+              editor.insertContent(
+                '<h3>Attendees</h3><ul><li></li></ul>' +
+                '<h3>Agenda</h3><ul><li></li></ul>' +
+                '<h3>Action Items</h3><ul><li>[ ] </li></ul>'
+              );
+            }
+          }
+        ]);
+      }
+    });
+
+    var copiedStyle = null;
+    editor.ui.registry.addToggleButton('formatpainter', {
+      icon: 'format-painter',
+      tooltip: 'Format Painter',
+      onAction: (api) => {
+        if (!copiedStyle) {
+          var node = editor.selection.getNode();
+          var cs = window.getComputedStyle(node);
+          copiedStyle = {
+            fontWeight: cs.fontWeight,
+            fontStyle: cs.fontStyle,
+            textDecoration: cs.textDecorationLine,
+            color: cs.color
+          };
+          api.setActive(true);
+        } else {
+          var selected = editor.selection.getContent({ format: 'html' });
+          if (selected) {
+            var styleStr = 'font-weight:' + copiedStyle.fontWeight +
+              ';font-style:' + copiedStyle.fontStyle +
+              ';text-decoration:' + copiedStyle.textDecoration +
+              ';color:' + copiedStyle.color;
+            editor.selection.setContent('<span style="' + styleStr + '">' + selected + '</span>');
+          }
+          copiedStyle = null;
+          api.setActive(false);
+        }
+      }
+    });
+
+    editor.ui.registry.addButton('footnotes', {
+      icon: 'footnote',
+      tooltip: 'Insert Footnote',
+      onAction: () => {
+        editor.windowManager.open({
+          title: 'Insert Footnote',
+          body: {
+            type: 'panel',
+            items: [{ type: 'input', name: 'note', label: 'Footnote text' }]
+          },
+          buttons: [
+            { type: 'cancel', text: 'Cancel' },
+            { type: 'submit', text: 'Insert', primary: true }
+          ],
+          onSubmit: (api) => {
+            var data = api.getData();
+            if (data.note) {
+              var count = editor.getBody().querySelectorAll('.mce-footnote-ref').length + 1;
+              editor.insertContent('<sup class="mce-footnote-ref"><a href="#fn-' + count + '">[' + count + ']</a></sup>');
+              var current = editor.getContent();
+              editor.setContent(current + '<p id="fn-' + count + '"><small>[' + count + '] ' +
+                $('<div>').text(data.note).html() + '</small></p>');
+            }
+            api.close();
+          }
+        });
+      }
+    });
+
+    editor.ui.registry.addButton('math', {
+      icon: 'math',
+      tooltip: 'Insert Math / Formula',
+      onAction: () => {
+        editor.windowManager.open({
+          title: 'Insert Math Formula',
+          body: {
+            type: 'panel',
+            items: [{ type: 'input', name: 'expr', label: 'LaTeX / Math expression' }]
+          },
+          buttons: [
+            { type: 'cancel', text: 'Cancel' },
+            { type: 'submit', text: 'Insert', primary: true }
+          ],
+          onSubmit: (api) => {
+            var data = api.getData();
+            if (data.expr) {
+              editor.insertContent('<code class="language-math">$$' +
+                $('<div>').text(data.expr).html() + '$$</code> ');
+            }
+            api.close();
+          }
+        });
+      }
+    });
+
     self._initDraftAutosave(editor);
   };
 
   var toolbar = (self._format === 'textile') ?
-      'styles | bold italic underline strikethrough code forecolor backcolor removeformat casechange | link image codesample wiki attachment | bullist numlist blockquote | alignleft aligncenter alignright | indent outdent | hr table toc | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen' :
+      'styles | bold italic underline strikethrough code forecolor backcolor removeformat casechange formatpainter | link image codesample wiki attachment | bullist numlist checklist blockquote | alignleft aligncenter alignright | indent outdent | hr table toc templates footnotes math | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen' :
       self._htmlTagAllowed ?
-      'styles | bold italic underline strikethrough code forecolor backcolor removeformat casechange | link image codesample wiki attachment | bullist numlist blockquote | alignleft aligncenter alignright | hr table toc | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen' :
-      'styles | bold italic underline strikethrough code removeformat casechange | link image codesample wiki attachment | bullist numlist blockquote | hr table toc | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen';
+      'styles | bold italic underline strikethrough code forecolor backcolor removeformat casechange formatpainter | link image codesample wiki attachment | bullist numlist checklist blockquote | alignleft aligncenter alignright | hr table toc templates footnotes math | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen' :
+      'styles | bold italic underline strikethrough code removeformat casechange formatpainter | link image codesample wiki attachment | bullist numlist checklist blockquote | hr table toc templates footnotes math | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen';
 
   var isObjectResizable = (self._format === 'textile') || self._htmlTagAllowed;
 
