@@ -67,7 +67,7 @@ class EditorController < ApplicationController
 
     avtr.presence ||
       view_context.image_tag('default.png',
-                             plugin: 'redmine_wysiwyg_editor',
+                             plugin: 'redmine_tinymce_editor',
                              size: AVATAR_SIZE.to_s, class: 'gravatar')
   end
 end

@@ -8,14 +8,14 @@ if content_for(:header_tags).present? &&
     <%
     formatting = Setting.text_formatting
     if formatting == 'textile' %>
-      <%= javascript_include_tag('to-textile.min.js', plugin: 'redmine_wysiwyg_editor') %>
+      <%= javascript_include_tag('to-textile.min.js', plugin: 'redmine_tinymce_editor') %>
     <% elsif formatting == 'markdown'|| formatting == 'common_mark' %>
-      <%= javascript_include_tag('turndown.js', plugin: 'redmine_wysiwyg_editor') %>
-      <%= javascript_include_tag('turndown-plugin-gfm.js', plugin: 'redmine_wysiwyg_editor') %>
+      <%= javascript_include_tag('turndown.js', plugin: 'redmine_tinymce_editor') %>
+      <%= javascript_include_tag('turndown-plugin-gfm.js', plugin: 'redmine_tinymce_editor') %>
     <% end %>
-    <%= javascript_include_tag('RedmineFormatPlugin.js', plugin: 'redmine_wysiwyg_editor') %>
-    <%= javascript_include_tag('RedmineWysiwygEditor.js', plugin: 'redmine_wysiwyg_editor') %>
-    <%= stylesheet_link_tag('redmine_wysiwyg_editor.css', plugin: 'redmine_wysiwyg_editor') %>
+    <%= javascript_include_tag('RedmineFormatPlugin.js', plugin: 'redmine_tinymce_editor') %>
+    <%= javascript_include_tag('RedmineWysiwygEditor.js', plugin: 'redmine_tinymce_editor') %>
+    <%= stylesheet_link_tag('redmine_wysiwyg_editor.css', plugin: 'redmine_tinymce_editor') %>
     <%
     t = @issue || @page || @news || @document || @topic || nil
     attachments = t ? t.attachments.map {|a| {id: a.id, name: a.filename} } : []
