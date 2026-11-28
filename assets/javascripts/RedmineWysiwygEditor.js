@@ -421,14 +421,46 @@ RedmineWysiwygEditor.prototype._initTinymce = function(setting) {
       }
     });
 
+    editor.ui.registry.addButton('toc', {
+      icon: 'toc',
+      tooltip: 'Table of Contents',
+      onAction: () => {
+        self._insertTableOfContents(editor);
+      }
+    });
+
+    editor.ui.registry.addMenuButton('casechange', {
+      icon: 'change-case',
+      tooltip: 'Case Change',
+      fetch: (callback) => {
+        callback([
+          {
+            type: 'menuitem',
+            text: 'UPPERCASE',
+            onAction: () => { self._changeSelectionCase(editor, 'upper'); }
+          },
+          {
+            type: 'menuitem',
+            text: 'lowercase',
+            onAction: () => { self._changeSelectionCase(editor, 'lower'); }
+          },
+          {
+            type: 'menuitem',
+            text: 'Title Case',
+            onAction: () => { self._changeSelectionCase(editor, 'title'); }
+          }
+        ]);
+      }
+    });
+
     self._initDraftAutosave(editor);
   };
 
   var toolbar = (self._format === 'textile') ?
-      'styles | bold italic underline strikethrough code forecolor backcolor removeformat | link image codesample wiki attachment | bullist numlist blockquote | alignleft aligncenter alignright | indent outdent | hr | table | undo redo | fullscreen' :
+      'styles | bold italic underline strikethrough code forecolor backcolor removeformat casechange | link image codesample wiki attachment | bullist numlist blockquote | alignleft aligncenter alignright | indent outdent | hr table toc | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen' :
       self._htmlTagAllowed ?
-      'styles | bold italic underline strikethrough code forecolor backcolor removeformat | link image codesample wiki attachment | bullist numlist blockquote | alignleft aligncenter alignright | hr | table | undo redo | fullscreen' :
-      'styles | bold italic underline strikethrough code removeformat | link image codesample wiki attachment | bullist numlist blockquote | hr | table | undo redo | fullscreen';
+      'styles | bold italic underline strikethrough code forecolor backcolor removeformat casechange | link image codesample wiki attachment | bullist numlist blockquote | alignleft aligncenter alignright | hr table toc | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen' :
+      'styles | bold italic underline strikethrough code removeformat casechange | link image codesample wiki attachment | bullist numlist blockquote | hr table toc | searchreplace charmap emoticons insertdatetime anchor visualblocks | undo redo | fullscreen';
 
   var isObjectResizable = (self._format === 'textile') || self._htmlTagAllowed;
 
@@ -445,8 +477,10 @@ RedmineWysiwygEditor.prototype._initTinymce = function(setting) {
     height: Math.max(self._jstEditorTextArea.height() + 42, 280),
     branding: false,
     plugins: [
-      'redmineformat', 'link', 'image', 'lists', 'table', 'codesample',
-      'fullscreen'
+      'redmineformat', 'link', 'image', 'lists', 'advlist', 'table',
+      'codesample', 'fullscreen', 'autolink', 'autoresize', 'autosave',
+      'quickbars', 'searchreplace', 'wordcount', 'charmap', 'emoticons',
+      'insertdatetime', 'anchor', 'visualblocks'
     ],
     menubar: false,
     toolbar: toolbar,
@@ -481,6 +515,59 @@ RedmineWysiwygEditor.prototype._initTinymce = function(setting) {
       args.content = self._cleanPastedHtml(args.content);
     }
   }));
+};
+
+RedmineWysiwygEditor.prototype._insertTableOfContents = function(editor) {
+  var body = editor.getBody();
+  var headings = body.querySelectorAll('h1, h2, h3, h4, h5, h6');
+  if (!headings.length) {
+    editor.notificationManager.open({
+      text: 'No headings found to generate Table of Contents.',
+      type: 'info',
+      timeout: 3000
+    });
+    return;
+  }
+
+  var items = [];
+  for (var i = 0; i < headings.length; i++) {
+    var h = headings[i];
+    var text = (h.textContent || '').trim();
+    if (!text) continue;
+    if (!h.id) {
+      h.id = 'toc-' + (i + 1);
+    }
+    var level = parseInt(h.tagName.substring(1), 10) || 1;
+    var indent = (level - 1) * 16;
+    items.push('<li style="margin-left:' + indent + 'px"><a href="#' + h.id + '">' +
+      $('<div>').text(text).html() + '</a></li>');
+  }
+
+  if (items.length) {
+    editor.insertContent('<div class="mce-toc"><ul>' + items.join('') + '</ul></div><p></p>');
+  }
+};
+
+RedmineWysiwygEditor.prototype._changeSelectionCase = function(editor, mode) {
+  var text = editor.selection.getContent({ format: 'text' });
+  if (!text) return;
+
+  var result = text;
+  if (mode === 'upper') {
+    result = text.toUpperCase();
+  } else if (mode === 'lower') {
+    result = text.toLowerCase();
+  } else if (mode === 'title') {
+    var words = text.toLowerCase().split(' ');
+    for (var i = 0; i < words.length; i++) {
+      if (words[i].length > 0) {
+        words[i] = words[i].charAt(0).toUpperCase() + words[i].slice(1);
+      }
+    }
+    result = words.join(' ');
+  }
+
+  editor.selection.setContent($('<div>').text(result).html());
 };
 
 RedmineWysiwygEditor.prototype._cleanPastedHtml = function(html) {
