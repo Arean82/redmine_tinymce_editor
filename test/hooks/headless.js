@@ -27,8 +27,8 @@ if (typeof exports === 'object') {
       var tinymce = require('tinymce');
       global.tinymce = window.tinymce = tinymce;
 
-      global.RedmineWysiwygEditor =
-        require('../../assets/javascripts/RedmineWysiwygEditor');
+      global.RedmineTinymceEditor =
+        require('../../assets/javascripts/RedmineTinymceEditor');
 
       require('../../assets/javascripts/RedmineFormatPlugin');
     },
@@ -39,7 +39,7 @@ if (typeof exports === 'object') {
       delete global.DOMParser;
       delete global.tinymce;
       delete global.MutationObserver;
-      delete global.RedmineWysiwygEditor;
+      delete global.RedmineTinymceEditor;
     },
   };
 }

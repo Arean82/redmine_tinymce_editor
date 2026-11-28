@@ -8,7 +8,7 @@ Redmine::Plugin.register :redmine_tinymce_editor do
   requires_redmine version_or_higher: '6.0.0'
 
   project_module :visual_editor do
-    permission :use_visual_editor, { redmine_wysiwyg_editor: [] },
+    permission :use_visual_editor, { redmine_tinymce_editor: [] },
                public: true, require: :member
   end
 
@@ -20,7 +20,7 @@ Redmine::Plugin.register :redmine_tinymce_editor do
                presence read_receipts casechange formatpainter charmap emoticons insertdatetime
              ]
            },
-           partial: 'redmine_wysiwyg_editor/setting'
+           partial: 'redmine_tinymce_editor/setting'
 end
 
-require File.expand_path('lib/redmine_wysiwyg_editor', __dir__)
+require File.expand_path('lib/redmine_tinymce_editor', __dir__)

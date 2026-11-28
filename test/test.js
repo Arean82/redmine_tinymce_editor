@@ -3,7 +3,7 @@ suite('Redmine WYSIWYG Editor', function() {
     var rwe;
 
     setup(function () {
-      rwe = new RedmineWysiwygEditor(null, null);
+      rwe = new RedmineTinymceEditor(null, null);
       rwe.setProject(1, 'gnr');
       rwe.setAttachments([{name: 'foo.png', id: 1},
         {name: 'f o o.png', id: 2},
@@ -301,7 +301,7 @@ suite('Redmine WYSIWYG Editor', function() {
     var rwe;
 
     setup(function () {
-      rwe = new RedmineWysiwygEditor(null, null);
+      rwe = new RedmineTinymceEditor(null, null);
       rwe.setProject(1, 'gnr');
       rwe.setAttachments([{name: 'foo.png', id: 1},
         {name: 'f o o.png', id: 2},
@@ -523,7 +523,7 @@ suite('Redmine WYSIWYG Editor', function() {
     var rwe;
 
     setup(function () {
-      rwe = new RedmineWysiwygEditor(null, null);
+      rwe = new RedmineTinymceEditor(null, null);
       rwe.setHtmlTagAllowed(true);
       rwe.setAttachments([{name: 'foo.png', id: 1},
         {name: 'f o o.png', id: 2},
@@ -557,7 +557,7 @@ suite('Redmine WYSIWYG Editor', function() {
     var rwe;
 
     setup(function () {
-      rwe = new RedmineWysiwygEditor(null, null);
+      rwe = new RedmineTinymceEditor(null, null);
       rwe.setProject(1, 'gnr');
       rwe.setAttachments([{name: 'foo.png', id: 1},
         {name: 'f o o.png', id: 2},

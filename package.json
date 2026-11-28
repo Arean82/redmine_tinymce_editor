@@ -1,9 +1,9 @@
 {
-  "name": "redmine_wysiwyg_editor",
+  "name": "redmine_tinymce_editor",
   "version": "0.0.0",
   "description": "Redmine WYSIWYG Editor plugin",
   "scripts": {
-    "eslint": "eslint assets/javascripts/RedmineWysiwygEditor.js assets/javascripts/RedmineFormatPlugin.js",
+    "eslint": "eslint assets/javascripts/RedmineTinymceEditor.js assets/javascripts/RedmineFormatPlugin.js",
     "test": "mocha test/*.js"
   },
   "author": "Takeshi Nakamura",
@@ -11,7 +11,7 @@
   "directories": {},
   "repository": {
     "type": "git",
-    "url": "https://github.com/taqueci/redmine_wysiwyg_editor.git"
+    "url": "https://github.com/taqueci/redmine_tinymce_editor.git"
   },
   "dependencies": {
     "jquery": "3.7.1",

@@ -14,8 +14,8 @@ if content_for(:header_tags).present? &&
       <%= javascript_include_tag('turndown-plugin-gfm.js', plugin: 'redmine_tinymce_editor') %>
     <% end %>
     <%= javascript_include_tag('RedmineFormatPlugin.js', plugin: 'redmine_tinymce_editor') %>
-    <%= javascript_include_tag('RedmineWysiwygEditor.js', plugin: 'redmine_tinymce_editor') %>
-    <%= stylesheet_link_tag('redmine_wysiwyg_editor.css', plugin: 'redmine_tinymce_editor') %>
+    <%= javascript_include_tag('RedmineTinymceEditor.js', plugin: 'redmine_tinymce_editor') %>
+    <%= stylesheet_link_tag('redmine_tinymce_editor.css', plugin: 'redmine_tinymce_editor') %>
     <%
     t = @issue || @page || @news || @document || @topic || nil
     attachments = t ? t.attachments.map {|a| {id: a.id, name: a.filename} } : []
@@ -47,12 +47,12 @@ if content_for(:header_tags).present? &&
 }
     </style>
     <script>
-class RedmineWysiwygEditorManager {
+class RedmineTinymceEditorManager {
   editors = [];
 
   update() {
     this.editors = $('.jstEditor').map((index, element) => {
-      return this.find(element) || initRedmineWysiwygEditor(element);
+      return this.find(element) || initRedmineTinymceEditor(element);
     }).get();
   }
 
@@ -61,7 +61,7 @@ class RedmineWysiwygEditorManager {
   }
 }
 
-function initRedmineWysiwygEditor(element) {
+function initRedmineTinymceEditor(element) {
   var setVisible = function() {
     // Fixed for IE 11
     const ua = navigator.userAgent;
@@ -186,7 +186,7 @@ function initRedmineWysiwygEditor(element) {
     setVisible();
   };
 
-  var rwe = new RedmineWysiwygEditor($(element), previewUrl);
+  var rwe = new RedmineTinymceEditor($(element), previewUrl);
 
   rwe.setPostInitCallback(function() { postInit(rwe) });
 
@@ -210,8 +210,8 @@ function initRedmineWysiwygEditor(element) {
 
   rwe.setHtmlTagAllowed(<%= html_tag_allowed ? 'true' : 'false' %>);
   rwe.setAutocomplete(true);
-  rwe.setTabModeSwitch(<%= (Setting.plugin_redmine_wysiwyg_editor[:visual_editor_mode_switch_tab] == '1') ? 'true' : 'false' %>);
-  rwe.setDarkMode(<%= (Setting.plugin_redmine_wysiwyg_editor[:visual_editor_dark_mode] == '1') ? 'true' : 'false' %>);
+  rwe.setTabModeSwitch(<%= (Setting.plugin_redmine_tinymce_editor[:visual_editor_mode_switch_tab] == '1') ? 'true' : 'false' %>);
+  rwe.setDarkMode(<%= (Setting.plugin_redmine_tinymce_editor[:visual_editor_dark_mode] == '1') ? 'true' : 'false' %>);
 
   var pid = <%= (@project && @project.id) ? @project.id : 'null' %> ||
       $('#issue_project_id').val();
@@ -228,18 +228,18 @@ function initRedmineWysiwygEditor(element) {
   return rwe
 }
 
-let redmineWysiwygEditorManager = new RedmineWysiwygEditorManager();
+let redmineTinymceEditorManager = new RedmineTinymceEditorManager();
 
 $(function() {
-  redmineWysiwygEditorManager.update();
+  redmineTinymceEditorManager.update();
 
   $(document).ajaxSuccess(function (event, jqXHR, ajaxSettings, thrownError) {
-    redmineWysiwygEditorManager.update();
+    redmineTinymceEditorManager.update();
   });
 
   // Redmine 4.1+
   $(document).on('ajax:success', function (event) {
-    redmineWysiwygEditorManager.update();
+    redmineTinymceEditorManager.update();
   });
 
   <% if @issue && @issue.persisted? %>

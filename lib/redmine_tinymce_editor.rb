@@ -1,7 +1,7 @@
 # Redmine WYSIWYG Editor hook listener
-class RedmineWysiwygEditor < Redmine::Hook::ViewListener
+class RedmineTinymceEditor < Redmine::Hook::ViewListener
   render_on :view_layouts_base_html_head,
-            partial: 'redmine_wysiwyg_editor/redmine_tinymce_editor_partial'
+            partial: 'redmine_tinymce_editor/redmine_tinymce_editor_partial'
 
   def controller_issues_new_after_save(context = {})
     issue = context[:issue]

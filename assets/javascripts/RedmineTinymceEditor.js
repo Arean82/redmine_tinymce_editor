@@ -10,11 +10,11 @@
     var td = (typeof TurndownService !== 'undefined') ? TurndownService : null;
     var gfm = (typeof turndownPluginGfm !== 'undefined') ? turndownPluginGfm : null;
 
-    root.RedmineWysiwygEditor = factory($, tt, td, gfm, navigator);
+    root.RedmineTinymceEditor = factory($, tt, td, gfm, navigator);
   }
 }(this, function($, toTextile, TurndownService, turndownPluginGfm, navigator) {
 
-var RedmineWysiwygEditor = function(jstEditor, previewUrl) {
+var RedmineTinymceEditor = function(jstEditor, previewUrl) {
   this._jstEditor = jstEditor;
   this._previewUrl = previewUrl;
   this._postInit = function() {};
@@ -42,26 +42,26 @@ var RedmineWysiwygEditor = function(jstEditor, previewUrl) {
 
   this._htmlTagAllowed = false;
 
-  this._defaultModeKey = 'redmine-wysiwyg-editor-mode';
+  this._defaultModeKey = 'redmine-tinymce-editor-mode';
 
   this._iOS = /iP(hone|(o|a)d)/.test(navigator.userAgent);
 
   this._cache = {};
 };
 
-RedmineWysiwygEditor.prototype.setPostInitCallback = function(func) {
+RedmineTinymceEditor.prototype.setPostInitCallback = function(func) {
   this._postInit = func;
 };
 
-RedmineWysiwygEditor.prototype.setPrefixPath = function(path) {
+RedmineTinymceEditor.prototype.setPrefixPath = function(path) {
   this._prefix = path + (path.endsWith('/') ? '' : '/');
 };
 
-RedmineWysiwygEditor.prototype.setFormat = function(format) {
+RedmineTinymceEditor.prototype.setFormat = function(format) {
   this._format = format;
 };
 
-RedmineWysiwygEditor.prototype.setLanguage = function(lang) {
+RedmineTinymceEditor.prototype.setLanguage = function(lang) {
   var LANG_RM2TINY = {
     'ar': 'ar',
     'az': 'az',
@@ -111,11 +111,11 @@ RedmineWysiwygEditor.prototype.setLanguage = function(lang) {
   this._language = (lang in LANG_RM2TINY) ? LANG_RM2TINY[lang] : 'en';
 };
 
-RedmineWysiwygEditor.prototype.setI18n = function(data) {
+RedmineTinymceEditor.prototype.setI18n = function(data) {
   this._i18n = data;
 };
 
-RedmineWysiwygEditor.prototype.setAttachments = function(files) {
+RedmineTinymceEditor.prototype.setAttachments = function(files) {
   var self = this;
   var attachment = {};
 
@@ -130,31 +130,31 @@ RedmineWysiwygEditor.prototype.setAttachments = function(files) {
   self._attachment = attachment;
 };
 
-RedmineWysiwygEditor.prototype.setAttachmentUploader = function(handler) {
+RedmineTinymceEditor.prototype.setAttachmentUploader = function(handler) {
   this._attachmentUploader = handler;
 };
 
-RedmineWysiwygEditor.prototype.setHtmlTagAllowed = function(isAllowed) {
+RedmineTinymceEditor.prototype.setHtmlTagAllowed = function(isAllowed) {
   this._htmlTagAllowed = isAllowed;
 };
 
-RedmineWysiwygEditor.prototype.setProject = function(id, key) {
+RedmineTinymceEditor.prototype.setProject = function(id, key) {
   this._project = {id: id, key: key};
 };
 
-RedmineWysiwygEditor.prototype.setAutocomplete = function(enabled) {
+RedmineTinymceEditor.prototype.setAutocomplete = function(enabled) {
   this._autocomplete = enabled;
 };
 
-RedmineWysiwygEditor.prototype.setTabModeSwitch = function(isTab) {
+RedmineTinymceEditor.prototype.setTabModeSwitch = function(isTab) {
   this._tabModeSwitch = isTab;
 };
 
-RedmineWysiwygEditor.prototype.setDarkMode = function(isDarkMode) {
+RedmineTinymceEditor.prototype.setDarkMode = function(isDarkMode) {
   this._darkMode = isDarkMode;
 };
 
-RedmineWysiwygEditor.prototype.init = function(editorSetting) {
+RedmineTinymceEditor.prototype.init = function(editorSetting) {
   var self = this;
 
   var container = self._jstEditor.parent();
@@ -254,7 +254,7 @@ RedmineWysiwygEditor.prototype.init = function(editorSetting) {
   return true;
 };
 
-RedmineWysiwygEditor.prototype.changeMode = function(mode) {
+RedmineTinymceEditor.prototype.changeMode = function(mode) {
   var self = this;
 
   if (!self._editor) return false;
@@ -264,7 +264,7 @@ RedmineWysiwygEditor.prototype.changeMode = function(mode) {
   return self._changeMode(mode);
 };
 
-RedmineWysiwygEditor.prototype._changeMode = function(mode) {
+RedmineTinymceEditor.prototype._changeMode = function(mode) {
   var self = this;
 
   if (!self._editor) return false;
@@ -328,7 +328,7 @@ RedmineWysiwygEditor.prototype._changeMode = function(mode) {
   return true;
 };
 
-RedmineWysiwygEditor.prototype.updateVisualEditor = function() {
+RedmineTinymceEditor.prototype.updateVisualEditor = function() {
   var self = this;
 
   if (!self._editor) return false;
@@ -341,7 +341,7 @@ RedmineWysiwygEditor.prototype.updateVisualEditor = function() {
   return true;
 };
 
-RedmineWysiwygEditor.prototype.updateVisualContent = function() {
+RedmineTinymceEditor.prototype.updateVisualContent = function() {
   var self = this;
 
   if (!self._editor) return false;
@@ -351,7 +351,7 @@ RedmineWysiwygEditor.prototype.updateVisualContent = function() {
   return true;
 };
 
-RedmineWysiwygEditor.prototype._initTinymce = function(setting) {
+RedmineTinymceEditor.prototype._initTinymce = function(setting) {
   var self = this;
 
   var style = 'pre { padding: .5em 1em; background: #fafafa; border: 1px solid #e2e2e2; border-radius: 3px; width: auto; white-space: pre-wrap; }' +
@@ -652,7 +652,7 @@ RedmineWysiwygEditor.prototype._initTinymce = function(setting) {
   }));
 };
 
-RedmineWysiwygEditor.prototype._insertTableOfContents = function(editor) {
+RedmineTinymceEditor.prototype._insertTableOfContents = function(editor) {
   var body = editor.getBody();
   var headings = body.querySelectorAll('h1, h2, h3, h4, h5, h6');
   if (!headings.length) {
@@ -683,7 +683,7 @@ RedmineWysiwygEditor.prototype._insertTableOfContents = function(editor) {
   }
 };
 
-RedmineWysiwygEditor.prototype._changeSelectionCase = function(editor, mode) {
+RedmineTinymceEditor.prototype._changeSelectionCase = function(editor, mode) {
   var text = editor.selection.getContent({ format: 'text' });
   if (!text) return;
 
@@ -705,7 +705,7 @@ RedmineWysiwygEditor.prototype._changeSelectionCase = function(editor, mode) {
   editor.selection.setContent($('<div>').text(result).html());
 };
 
-RedmineWysiwygEditor.prototype._cleanPastedHtml = function(html) {
+RedmineTinymceEditor.prototype._cleanPastedHtml = function(html) {
   if (!html || typeof window.DOMParser === 'undefined') {
     return html;
   }
@@ -774,7 +774,7 @@ RedmineWysiwygEditor.prototype._cleanPastedHtml = function(html) {
   return doc.body.innerHTML;
 };
 
-RedmineWysiwygEditor.prototype._initDraftAutosave = function(editor) {
+RedmineTinymceEditor.prototype._initDraftAutosave = function(editor) {
   var self = this;
   var areaId = self._jstEditorTextArea.attr('id') || 'editor';
   var storageKey = 'redmine_tinymce_draft:' + window.location.pathname + ':' + areaId;
@@ -831,7 +831,7 @@ RedmineWysiwygEditor.prototype._initDraftAutosave = function(editor) {
 
 // Same data sources and syntax as Redmine's own textarea autocomplete
 // (inlineAutoComplete in application-legacy.js).
-RedmineWysiwygEditor.prototype._addAutocompleters = function(editor) {
+RedmineTinymceEditor.prototype._addAutocompleters = function(editor) {
   var dataSource = function(entity) {
     var rm = window.rm;
 
@@ -897,29 +897,29 @@ RedmineWysiwygEditor.prototype._addAutocompleters = function(editor) {
     fetch: fetcher('users', function(user) {
       return {type: 'autocompleteitem', value: user.login, text: user.name};
     }),
-    onAction: inserter(RedmineWysiwygEditor._mentionHtml)
+    onAction: inserter(RedmineTinymceEditor._mentionHtml)
   });
 };
 
 // Redmine renders '##123' as 'Tracker #123: Subject'; returns '##123' for
 // such a link text, null otherwise.
-RedmineWysiwygEditor._issueWithTitleRef = function(text) {
+RedmineTinymceEditor._issueWithTitleRef = function(text) {
   var m = /^#/.test(text) ? null : text.match(/^.*? (#\d+\S*?): /);
 
   return m ? '#' + m[1] : null;
 };
 
 // Logins are limited to [a-z0-9_\-@.] by Redmine, so no escaping is needed.
-RedmineWysiwygEditor._mentionHtml = function(login) {
+RedmineTinymceEditor._mentionHtml = function(login) {
   return '<a class="mention" data-login="' + login +
     '" contenteditable="false">@' + login + '</a>';
 };
 
-RedmineWysiwygEditor._isImageFile = function(name) {
+RedmineTinymceEditor._isImageFile = function(name) {
   return /\.(jpeg|jpg|png|gif|bmp)$/i.test(name);
 };
 
-RedmineWysiwygEditor.prototype._toolbarControls = function() {
+RedmineTinymceEditor.prototype._toolbarControls = function() {
   var self = this;
 
   var button = {};
@@ -932,13 +932,13 @@ RedmineWysiwygEditor.prototype._toolbarControls = function() {
   return button;
 };
 
-RedmineWysiwygEditor.prototype._attachmentButtonMenuItems = function() {
+RedmineTinymceEditor.prototype._attachmentButtonMenuItems = function() {
   var self = this;
 
   var attachment = Object.keys(self._attachment).sort();
 
   var item = attachment.filter(function(name) {
-    return RedmineWysiwygEditor._isImageFile(name);
+    return RedmineTinymceEditor._isImageFile(name);
   }).map(function(name) {
     return {
       type: 'menuitem',
@@ -964,7 +964,7 @@ RedmineWysiwygEditor.prototype._attachmentButtonMenuItems = function() {
   return item;
 };
 
-RedmineWysiwygEditor.prototype._updateToolbar = function() {
+RedmineTinymceEditor.prototype._updateToolbar = function() {
   var self = this;
 
   // FIXME: Table insertion should also be disabled.
@@ -987,7 +987,7 @@ RedmineWysiwygEditor.prototype._updateToolbar = function() {
   TARGETS.forEach((x) => {
     if (!ctrl[x]) {
       // Workaround for:
-      // https://github.com/taqueci/redmine_wysiwyg_editor/issues/199
+      // https://github.com/taqueci/redmine_tinymce_editor/issues/199
       self._control = self._toolbarControls();
       ctrl = self._control;
     }
@@ -1000,7 +1000,7 @@ RedmineWysiwygEditor.prototype._updateToolbar = function() {
   });
 };
 
-RedmineWysiwygEditor.prototype._enableUpdatingToolbar = function(enabled) {
+RedmineTinymceEditor.prototype._enableUpdatingToolbar = function(enabled) {
   var self = this;
   var INTERVAL = 1000;
 
@@ -1013,7 +1013,7 @@ RedmineWysiwygEditor.prototype._enableUpdatingToolbar = function(enabled) {
   }
 };
 
-RedmineWysiwygEditor._instantImageFileName = function() {
+RedmineTinymceEditor._instantImageFileName = function() {
   var date = new Date();
 
   return date.getFullYear() +
@@ -1028,7 +1028,7 @@ RedmineWysiwygEditor._instantImageFileName = function() {
     '.png';
 };
 
-RedmineWysiwygEditor._fileClone = function(file, name, option) {
+RedmineTinymceEditor._fileClone = function(file, name, option) {
   var clone;
 
   // Note File constructor is unavailable in Edge and IE.
@@ -1041,13 +1041,13 @@ RedmineWysiwygEditor._fileClone = function(file, name, option) {
   return clone;
 };
 
-RedmineWysiwygEditor.prototype._uploadAttachment = function(file, name) {
+RedmineTinymceEditor.prototype._uploadAttachment = function(file, name) {
   var self = this;
 
   // Clones File object in order to go through `blob instanceof window.File`
   // in attachments.js. TinyMCE (iframe) may have its own internal class
   // (window.File).
-  var clone = RedmineWysiwygEditor._fileClone(file, name, {type: file.type});
+  var clone = RedmineTinymceEditor._fileClone(file, name, {type: file.type});
 
   if (clone && self._attachmentUploader(clone)) {
     self._attachmentUploading[name] = true;
@@ -1058,7 +1058,7 @@ RedmineWysiwygEditor.prototype._uploadAttachment = function(file, name) {
   }
 };
 
-RedmineWysiwygEditor.prototype._pasteEventHandler = function(e) {
+RedmineTinymceEditor.prototype._pasteEventHandler = function(e) {
   var self = this;
 
   var blockEventPropagation = function(event) {
@@ -1067,7 +1067,7 @@ RedmineWysiwygEditor.prototype._pasteEventHandler = function(e) {
   };
 
   var pasteImage = function(dataTransferItem) {
-    var name = RedmineWysiwygEditor._instantImageFileName();
+    var name = RedmineTinymceEditor._instantImageFileName();
     var file;
 
     // Note DataTransferItem is unavailable in Safari and IE.
@@ -1110,7 +1110,7 @@ RedmineWysiwygEditor.prototype._pasteEventHandler = function(e) {
   }
 };
 
-RedmineWysiwygEditor.prototype._dropEventHandler = function(e) {
+RedmineTinymceEditor.prototype._dropEventHandler = function(e) {
   var self = this;
 
   e.stopPropagation();
@@ -1126,7 +1126,7 @@ RedmineWysiwygEditor.prototype._dropEventHandler = function(e) {
   });
 };
 
-RedmineWysiwygEditor.prototype._setVisualContent = function() {
+RedmineTinymceEditor.prototype._setVisualContent = function() {
   var self = this;
 
   var previewData = function(textarea) {
@@ -1173,7 +1173,7 @@ RedmineWysiwygEditor.prototype._setVisualContent = function() {
       // Markers are HTML-escaped by Redmine >= 7.0
       .replace(/&lt;(\$\/?notextile)&gt;/g, '<$1>')
       .replace(/@\$([A-Za-z0-9_\-@.]*[A-Za-z0-9_])/g, function(m, login) {
-        return RedmineWysiwygEditor._mentionHtml(login);
+        return RedmineTinymceEditor._mentionHtml(login);
       })
       .replace(/\$(.)/g, '$1')
       .replace(/<legend>.+<\/legend>/g, '')
@@ -1190,7 +1190,7 @@ RedmineWysiwygEditor.prototype._setVisualContent = function() {
 
       // Keep '##123' as typed instead of 'Tracker #123: Subject'
       $(doc.body).find('a.issue').each(function() {
-        var ref = RedmineWysiwygEditor._issueWithTitleRef(this.textContent);
+        var ref = RedmineTinymceEditor._issueWithTitleRef(this.textContent);
 
         if (ref) this.textContent = ref;
       });
@@ -1200,7 +1200,7 @@ RedmineWysiwygEditor.prototype._setVisualContent = function() {
   });
 };
 
-RedmineWysiwygEditor.prototype._insertImage = function(name, id) {
+RedmineTinymceEditor.prototype._insertImage = function(name, id) {
   var self = this;
 
   if (!self._editor) return false;
@@ -1211,7 +1211,7 @@ RedmineWysiwygEditor.prototype._insertImage = function(name, id) {
   self._editor.insertContent('<br><img src="' + url + '"><br>');
 };
 
-RedmineWysiwygEditor.prototype._insertAttachment = function(name) {
+RedmineTinymceEditor.prototype._insertAttachment = function(name) {
   var self = this;
 
   if (!self._editor) return false;
@@ -1219,7 +1219,7 @@ RedmineWysiwygEditor.prototype._insertAttachment = function(name) {
   self._editor.insertContent(' <a class="attachment">' + name + '</a> ');
 };
 
-RedmineWysiwygEditor.prototype._imageUrl = function(url) {
+RedmineTinymceEditor.prototype._imageUrl = function(url) {
   var self = this;
 
   var encodedName = function(name) {
@@ -1239,7 +1239,7 @@ RedmineWysiwygEditor.prototype._imageUrl = function(url) {
   return (id && (self._attachment[base] === id)) ? encodedName(base) : url;
 };
 
-RedmineWysiwygEditor.prototype._gluableContent = function(content, node, glue) {
+RedmineTinymceEditor.prototype._gluableContent = function(content, node, glue) {
   var ELEMENT_NODE = 1;
   var TEXT_NODE = 3;
 
@@ -1265,7 +1265,7 @@ RedmineWysiwygEditor.prototype._gluableContent = function(content, node, glue) {
   return c.join('');
 };
 
-RedmineWysiwygEditor.prototype._setTextContent = function() {
+RedmineTinymceEditor.prototype._setTextContent = function() {
   var self = this;
 
   var html = self._editor.getContent();
@@ -1279,19 +1279,19 @@ RedmineWysiwygEditor.prototype._setTextContent = function() {
   }
 };
 
-var gluableContent = RedmineWysiwygEditor.prototype._gluableContent;
+var gluableContent = RedmineTinymceEditor.prototype._gluableContent;
 var qq = function(str) {
   return /[\s!&(),;[\]{}]/.test(str) ? '"' + str + '"' : str;
 };
 
-RedmineWysiwygEditor._resorceLinkRule = [
+RedmineTinymceEditor._resorceLinkRule = [
   {
     key: 'issue',
     filter: function(node) {
       return (node.nodeName === 'A') && node.classList.contains('issue');
     },
     replacement: function(content, node) {
-      var ref = RedmineWysiwygEditor._issueWithTitleRef(content);
+      var ref = RedmineTinymceEditor._issueWithTitleRef(content);
 
       return gluableContent(ref || content, node, ' ');
     }
@@ -1375,7 +1375,7 @@ RedmineWysiwygEditor._resorceLinkRule = [
   }
 ];
 
-RedmineWysiwygEditor.prototype._wikiLinkRule = function() {
+RedmineTinymceEditor.prototype._wikiLinkRule = function() {
   var self = this;
 
   // <a class="wiki-page" href="path/projects/PROJ/wiki/PAGE#ANCHOR">TEXT</a>
@@ -1412,7 +1412,7 @@ RedmineWysiwygEditor.prototype._wikiLinkRule = function() {
   };
 };
 
-RedmineWysiwygEditor.prototype._toTextTextile = function(content) {
+RedmineTinymceEditor.prototype._toTextTextile = function(content) {
   var self = this;
 
   var colorRgbToHex = function(str) {
@@ -1716,12 +1716,12 @@ RedmineWysiwygEditor.prototype._toTextTextile = function(content) {
   }];
 
   return toTextile(content, {
-    converters: RedmineWysiwygEditor._resorceLinkRule.concat(converters),
+    converters: RedmineTinymceEditor._resorceLinkRule.concat(converters),
     ignorePotentialOlTriggers: true
   });
 };
 
-RedmineWysiwygEditor.prototype._toTextMarkdown = function(content) {
+RedmineTinymceEditor.prototype._toTextMarkdown = function(content) {
   var self = this;
 
   if (!self._markdown) self._markdown = self._initMarkdown();
@@ -1729,7 +1729,7 @@ RedmineWysiwygEditor.prototype._toTextMarkdown = function(content) {
   return self._markdown.turndown(content);
 };
 
-RedmineWysiwygEditor.prototype._initMarkdown = function() {
+RedmineTinymceEditor.prototype._initMarkdown = function() {
   var self = this;
 
   var turndownService = new TurndownService({
@@ -1759,7 +1759,7 @@ RedmineWysiwygEditor.prototype._initMarkdown = function() {
     });
   }
 
-  RedmineWysiwygEditor._resorceLinkRule.forEach(function(x) {
+  RedmineTinymceEditor._resorceLinkRule.forEach(function(x) {
     turndownService.addRule(x.key, x);
   });
 
@@ -1916,7 +1916,7 @@ RedmineWysiwygEditor.prototype._initMarkdown = function() {
   return turndownService;
 };
 
-RedmineWysiwygEditor.prototype._setPreview = function() {
+RedmineTinymceEditor.prototype._setPreview = function() {
   var self = this;
 
   var previewData = function(textarea) {
@@ -1944,7 +1944,7 @@ RedmineWysiwygEditor.prototype._setPreview = function() {
   });
 };
 
-RedmineWysiwygEditor.prototype._codeLanguages = function() {
+RedmineTinymceEditor.prototype._codeLanguages = function() {
   var self = this;
   var languages = window.userHlLanguages
     ? window.userHlLanguages // Redmine 4.2+
@@ -1966,11 +1966,11 @@ RedmineWysiwygEditor.prototype._codeLanguages = function() {
   }, []);
 };
 
-RedmineWysiwygEditor.prototype._attachmentCallback = function(name, id) {
+RedmineTinymceEditor.prototype._attachmentCallback = function(name, id) {
   var self = this;
 
   if (self._attachmentUploading[name]) {
-    if (RedmineWysiwygEditor._isImageFile(name)) {
+    if (RedmineTinymceEditor._isImageFile(name)) {
       self._insertImage(name, id);
     } else {
       self._insertAttachment(name);
@@ -1980,7 +1980,7 @@ RedmineWysiwygEditor.prototype._attachmentCallback = function(name, id) {
   }
 };
 
-RedmineWysiwygEditor.prototype._wikiLinkDialog = function() {
+RedmineTinymceEditor.prototype._wikiLinkDialog = function() {
   var self = this;
 
   var insertLink = (data) => {
@@ -2091,12 +2091,12 @@ RedmineWysiwygEditor.prototype._wikiLinkDialog = function() {
   }
 };
 
-RedmineWysiwygEditor.prototype._setChanged = function() {
+RedmineTinymceEditor.prototype._setChanged = function() {
   var self = this;
 
   // Warn before leaving page with unsaved changes.
   self._jstEditorTextArea.data('changed', 'changed');
 };
 
-return RedmineWysiwygEditor;
+return RedmineTinymceEditor;
 }));
