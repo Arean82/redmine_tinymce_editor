@@ -1452,6 +1452,19 @@ RedmineWysiwygEditor.prototype._initMarkdown = function() {
   else
     turndownService.use(turndownPluginGfm.tables);
 
+  if (self._htmlTagAllowed) {
+    turndownService.keep(['u', 'sub', 'sup', 'details', 'summary']);
+    turndownService.addRule('complexTable', {
+      filter: function(node) {
+        return node.nodeName === 'TABLE' &&
+          node.querySelector('[colspan], [rowspan]');
+      },
+      replacement: function(content, node) {
+        return '\n\n' + node.outerHTML + '\n\n';
+      }
+    });
+  }
+
   RedmineWysiwygEditor._resorceLinkRule.forEach(function(x) {
     turndownService.addRule(x.key, x);
   });
