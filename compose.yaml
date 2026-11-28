@@ -6,7 +6,7 @@ services:
     volumes:
       - ./_data/files:/usr/src/redmine/files
       - ./_data/plugins:/usr/src/redmine/plugins
-      - .:/usr/src/redmine/plugins/redmine_wysiwyg_editor
+      - .:/usr/src/redmine/plugins/redmine_tinymce_editor
     environment:
       REDMINE_DB_POSTGRES: db
       REDMINE_DB_DATABASE: redmine
