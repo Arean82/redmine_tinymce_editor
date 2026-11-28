@@ -476,8 +476,80 @@ RedmineWysiwygEditor.prototype._initTinymce = function(setting) {
     invalid_elements: 'fieldset,colgroup',
     object_resizing: isObjectResizable,
     image_dimensions: isObjectResizable,
-    paste_data_images: false
+    paste_data_images: false,
+    paste_preprocess: function(plugin, args) {
+      args.content = self._cleanPastedHtml(args.content);
+    }
   }));
+};
+
+RedmineWysiwygEditor.prototype._cleanPastedHtml = function(html) {
+  if (!html || typeof window.DOMParser === 'undefined') {
+    return html;
+  }
+
+  var doc = new window.DOMParser().parseFromString(html, 'text/html');
+  var removeTags = ['meta', 'style', 'script', 'link', 'xml', 'title'];
+  removeTags.forEach(function(tag) {
+    var nodes = doc.body.querySelectorAll(tag);
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].remove();
+    }
+  });
+
+  var all = doc.body.querySelectorAll('*');
+  for (var j = all.length - 1; j >= 0; j--) {
+    var el = all[j];
+    var tagName = el.tagName.toLowerCase();
+
+    if (tagName.indexOf('o:') === 0 || tagName.indexOf('w:') === 0 || tagName.indexOf('v:') === 0) {
+      el.remove();
+      continue;
+    }
+
+    if (el.hasAttribute('class')) {
+      var cls = el.getAttribute('class') || '';
+      if (cls.indexOf('Mso') !== -1) {
+        el.removeAttribute('class');
+      }
+    }
+
+    if (el.hasAttribute('style')) {
+      var keptStyles = [];
+      var styleParts = (el.getAttribute('style') || '').split(';');
+      for (var k = 0; k < styleParts.length; k++) {
+        var part = styleParts[k].trim();
+        if (!part) continue;
+        var lower = part.toLowerCase();
+        if (lower.indexOf('mso-') === 0 || lower.indexOf('font-family') === 0 ||
+            lower.indexOf('font-size') === 0 || lower.indexOf('line-height') === 0 ||
+            lower.indexOf('margin') === 0 || lower.indexOf('padding') === 0) {
+          continue;
+        }
+        keptStyles.push(part);
+      }
+      if (keptStyles.length > 0) {
+        el.setAttribute('style', keptStyles.join('; '));
+      } else {
+        el.removeAttribute('style');
+      }
+    }
+
+    el.removeAttribute('lang');
+    el.removeAttribute('valign');
+    el.removeAttribute('align');
+    el.removeAttribute('width');
+    el.removeAttribute('height');
+
+    if ((tagName === 'span' || tagName === 'font') && el.attributes.length === 0) {
+      while (el.firstChild) {
+        el.parentNode.insertBefore(el.firstChild, el);
+      }
+      el.remove();
+    }
+  }
+
+  return doc.body.innerHTML;
 };
 
 RedmineWysiwygEditor.prototype._initDraftAutosave = function(editor) {
