@@ -12,8 +12,14 @@ Redmine::Plugin.register :redmine_tinymce_editor do
                public: true, require: :member
   end
 
-  settings default: { settings_visual_editor_mode_switch_tab: '',
-                      settings_visual_editor_dark_mode: '' },
+  settings default: {
+             settings_visual_editor_mode_switch_tab: '',
+             settings_visual_editor_dark_mode: '',
+             enabled_plugins: %w[
+               advlist checklist templates toc footnotes math anchor visualblocks
+               presence read_receipts casechange formatpainter charmap emoticons insertdatetime
+             ]
+           },
            partial: 'redmine_wysiwyg_editor/setting'
 end
 

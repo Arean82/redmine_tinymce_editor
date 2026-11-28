@@ -243,6 +243,8 @@ $(function() {
   });
 
   <% if @issue && @issue.persisted? %>
+  <% enabled_plugins = Array(Setting.plugin_redmine_tinymce_editor['enabled_plugins']) %>
+  <% if enabled_plugins.include?('presence') || enabled_plugins.include?('read_receipts') %>
   (function() {
     var issueId = <%= @issue.id %>;
     var csrfToken = $('meta[name="csrf-token"]').attr('content');
@@ -252,6 +254,7 @@ $(function() {
       $statusBar.insertAfter($subject);
     }
 
+    <% if enabled_plugins.include?('read_receipts') %>
     function updateReadReceipt() {
       $.ajax({
         url: '<%= url_for(controller: "editor", action: "read_receipt") %>',
@@ -266,7 +269,10 @@ $(function() {
         }
       });
     }
+    updateReadReceipt();
+    <% end %>
 
+    <% if enabled_plugins.include?('presence') %>
     function pollPresence() {
       $.ajax({
         url: '<%= url_for(controller: "editor", action: "presence") %>',
@@ -281,11 +287,11 @@ $(function() {
         }
       });
     }
-
-    updateReadReceipt();
     pollPresence();
     window.setInterval(pollPresence, 15000);
+    <% end %>
   })();
+  <% end %>
   <% end %>
 });
     </script>

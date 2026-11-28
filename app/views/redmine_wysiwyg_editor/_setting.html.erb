@@ -1,10 +1,119 @@
-<p>
-  <label for="settings_visual_editor_mode_switch_tab"><%= l(:option_visual_editor_mode_switch_tab) %></label>
-  <%= hidden_field_tag 'settings[visual_editor_mode_switch_tab]', '0' %>
-  <%= check_box_tag 'settings[visual_editor_mode_switch_tab]', '1', @settings[:visual_editor_mode_switch_tab] == '1' %>
-</p>
-<p>
-  <label for="settings_visual_editor_dark_mode"><%= l(:option_visual_editor_dark_mode) %></label>
-  <%= hidden_field_tag 'settings[visual_editor_dark_mode]', '0' %>
-  <%= check_box_tag 'settings[visual_editor_dark_mode]', '1', @settings[:visual_editor_dark_mode] == '1' %>
-</p>
+<style>
+  .tinymce-settings-wrap { max-width: 980px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .tinymce-general-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 18px; margin-bottom: 18px; }
+  .tinymce-general-card h3 { margin: 0 0 10px 0; font-size: 14px; color: #1e293b; }
+  .tinymce-cat-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 18px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .tinymce-cat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid #f1f5f9; padding-bottom: 8px; }
+  .tinymce-cat-title { font-size: 14px; font-weight: 600; color: #0f172a; margin: 0; }
+  .tinymce-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .tinymce-badge-mandatory { background: #fee2e2; color: #991b1b; }
+  .tinymce-badge-optional { background: #dbeafe; color: #1e40af; }
+  .tinymce-badge-nice { background: #dcfce7; color: #166534; }
+  .tinymce-plugin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .tinymce-plugin-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; }
+  .tinymce-plugin-item label { font-weight: 600; font-size: 12.5px; color: #1e293b; cursor: pointer; display: block; margin: 0; float: none; width: auto; text-align: left; }
+  .tinymce-plugin-desc { font-size: 11px; color: #64748b; margin-top: 2px; line-height: 1.3; }
+</style>
+
+<div class="tinymce-settings-wrap">
+  <div class="tinymce-general-card">
+    <h3>General Editor Settings</h3>
+    <p>
+      <label for="settings_visual_editor_mode_switch_tab"><%= l(:option_visual_editor_mode_switch_tab) %></label>
+      <%= hidden_field_tag 'settings[visual_editor_mode_switch_tab]', '0' %>
+      <%= check_box_tag 'settings[visual_editor_mode_switch_tab]', '1', @settings[:visual_editor_mode_switch_tab] == '1' %>
+    </p>
+    <p>
+      <label for="settings_visual_editor_dark_mode"><%= l(:option_visual_editor_dark_mode) %></label>
+      <%= hidden_field_tag 'settings[visual_editor_dark_mode]', '0' %>
+      <%= check_box_tag 'settings[visual_editor_dark_mode]', '1', @settings[:visual_editor_dark_mode] == '1' %>
+    </p>
+  </div>
+
+  <%
+    enabled = Array(@settings[:enabled_plugins])
+    categories = [
+      {
+        title: 'Mandatory (Core)',
+        badge: 'Locked — Always Enabled',
+        badge_class: 'tinymce-badge-mandatory',
+        locked: true,
+        items: [
+          ['link', 'Links', 'Insert and edit hyperlinks'],
+          ['image', 'Images', 'Inline image insertion'],
+          ['lists', 'Lists', 'Ordered and unordered lists'],
+          ['table', 'Tables', 'Create and edit tables'],
+          ['codesample', 'Code Sample', 'Syntax-highlighted code blocks'],
+          ['fullscreen', 'Fullscreen Zen Mode', 'Distraction-free fullscreen editing'],
+          ['autolink', 'Autolink', 'Auto-convert URLs to links'],
+          ['autoresize', 'Autoresize', 'Auto-expand editor height'],
+          ['autosave', 'Browser Autosave', 'Warn before leaving unsaved edits'],
+          ['quickbars', 'Quick Toolbars', 'Floating selection formatting bar'],
+          ['searchreplace', 'Search & Replace', 'Find and replace text'],
+          ['wordcount', 'Word Count', 'Status bar word/character count'],
+          ['powerpaste', 'External Paste Cleaning', 'Strip Word/Office junk on paste'],
+          ['mentions', '@User Mentions + Email', 'Autocomplete & email notifications'],
+          ['issue_references', '#Issue References', 'Autocomplete # and ## issue links'],
+          ['draft_autosave', '30s Draft Auto-Save', 'localStorage draft recovery']
+        ]
+      },
+      {
+        title: 'Optional Features',
+        badge: 'Configurable',
+        badge_class: 'tinymce-badge-optional',
+        locked: false,
+        items: [
+          ['advlist', 'Advanced List Styles', 'Custom bullet & number styles'],
+          ['checklist', 'Checklist', 'Interactive [ ] task list items'],
+          ['templates', 'Templates', 'Bug Report, Helpdesk & Meeting snippets'],
+          ['toc', 'Table of Contents', 'Auto-generate TOC from headings'],
+          ['footnotes', 'Footnotes', 'Insert numbered footnote references'],
+          ['math', 'Math / Formulas', 'Insert LaTeX/Math expressions'],
+          ['anchor', 'Anchors', 'Insert named jump anchors'],
+          ['visualblocks', 'Visual Blocks', 'Show block-level element outlines'],
+          ['presence', 'Real-Time Presence', 'Show who is viewing the issue'],
+          ['read_receipts', 'Read Receipts', 'Track who has read the issue']
+        ]
+      },
+      {
+        title: 'Nice to Have',
+        badge: 'Configurable',
+        badge_class: 'tinymce-badge-nice',
+        locked: false,
+        items: [
+          ['casechange', 'Case Change', 'UPPERCASE, lowercase, Title Case'],
+          ['formatpainter', 'Format Painter', 'Copy & apply inline text styles'],
+          ['charmap', 'Character Map', 'Insert special symbols'],
+          ['emoticons', 'Emoticons', 'Insert emoji characters'],
+          ['insertdatetime', 'Insert Date/Time', 'Insert formatted timestamps']
+        ]
+      }
+    ]
+  %>
+
+  <%= hidden_field_tag 'settings[enabled_plugins][]', '' %>
+
+  <% categories.each do |cat| %>
+    <div class="tinymce-cat-card">
+      <div class="tinymce-cat-header">
+        <h3 class="tinymce-cat-title"><%= cat[:title] %></h3>
+        <span class="tinymce-badge <%= cat[:badge_class] %>"><%= cat[:badge] %></span>
+      </div>
+      <div class="tinymce-plugin-grid">
+        <% cat[:items].each do |key, label, desc| %>
+          <div class="tinymce-plugin-item">
+            <% if cat[:locked] %>
+              <%= check_box_tag "locked_#{key}", '1', true, disabled: true %>
+            <% else %>
+              <%= check_box_tag 'settings[enabled_plugins][]', key, enabled.include?(key), id: "plugin_#{key}" %>
+            <% end %>
+            <div>
+              <label for="<%= cat[:locked] ? "locked_#{key}" : "plugin_#{key}" %>"><%= label %></label>
+              <div class="tinymce-plugin-desc"><%= desc %></div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>
