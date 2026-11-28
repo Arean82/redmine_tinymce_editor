@@ -57,6 +57,39 @@ class EditorController < ApplicationController
     render_error status: 403
   end
 
+  def presence
+    issue_id = params[:issue_id].to_i
+    return render(json: { users: [] }) if issue_id <= 0 || User.current.anonymous?
+
+    now = Time.current
+    record = TinymcePresence.find_or_initialize_by(issue_id: issue_id, user_id: User.current.id)
+    record.last_seen_at = now
+    record.save!
+
+    TinymcePresence.where('last_seen_at < ?', now - 45.seconds).delete_all
+    active = TinymcePresence.includes(:user).where(issue_id: issue_id).where.not(user_id: User.current.id)
+    users = active.filter_map { |p| p.user ? { id: p.user.id, name: p.user.name } : nil }
+
+    render json: { users: users }
+  end
+
+  def read_receipt
+    issue_id = params[:issue_id].to_i
+    return render(json: { readers: [] }) if issue_id <= 0 || User.current.anonymous?
+
+    now = Time.current
+    record = TinymceReadReceipt.find_or_initialize_by(issue_id: issue_id, user_id: User.current.id)
+    record.last_read_at = now
+    record.save!
+
+    receipts = TinymceReadReceipt.includes(:user).where(issue_id: issue_id).order(last_read_at: :desc).limit(10)
+    readers = receipts.filter_map do |r|
+      r.user ? { id: r.user.id, name: r.user.name, last_read_at: r.last_read_at.iso8601 } : nil
+    end
+
+    render json: { readers: readers }
+  end
+
   def authorized?(project)
     User.current.allowed_to?({ controller: 'projects', action: 'show' },
                              project)

@@ -1,0 +1,2 @@
+<p>Hello <%= h(@user.name) %>,</p>
+<p><strong><%= h(@author.name) %></strong> mentioned you in <%= link_to("#{h(@issue.tracker.name)} ##{@issue.id}: #{h(@issue.subject)}", @issue_url) %>.</p>

@@ -241,6 +241,52 @@ $(function() {
   $(document).on('ajax:success', function (event) {
     redmineWysiwygEditorManager.update();
   });
+
+  <% if @issue && @issue.persisted? %>
+  (function() {
+    var issueId = <%= @issue.id %>;
+    var csrfToken = $('meta[name="csrf-token"]').attr('content');
+    var $statusBar = $('<div id="tinymce-collab-bar" style="font-size:12px;color:#666;margin:4px 0;"></div>');
+    var $subject = $('#content h2').first();
+    if ($subject.length) {
+      $statusBar.insertAfter($subject);
+    }
+
+    function updateReadReceipt() {
+      $.ajax({
+        url: '<%= url_for(controller: "editor", action: "read_receipt") %>',
+        type: 'POST',
+        headers: { 'X-CSRF-Token': csrfToken },
+        data: { issue_id: issueId }
+      }).done(function(res) {
+        if (res && res.readers && res.readers.length) {
+          var names = res.readers.map(function(r) { return r.name; }).join(', ');
+          $statusBar.find('.tinymce-readers').remove();
+          $statusBar.append($('<span class="tinymce-readers"></span>').text('Read by: ' + names + ' '));
+        }
+      });
+    }
+
+    function pollPresence() {
+      $.ajax({
+        url: '<%= url_for(controller: "editor", action: "presence") %>',
+        type: 'POST',
+        headers: { 'X-CSRF-Token': csrfToken },
+        data: { issue_id: issueId }
+      }).done(function(res) {
+        $statusBar.find('.tinymce-presence').remove();
+        if (res && res.users && res.users.length) {
+          var names = res.users.map(function(u) { return u.name; }).join(', ');
+          $statusBar.prepend($('<span class="tinymce-presence" style="color:#1b7e3c;font-weight:600;margin-right:12px;"></span>').text('Viewing now: ' + names));
+        }
+      });
+    }
+
+    updateReadReceipt();
+    pollPresence();
+    window.setInterval(pollPresence, 15000);
+  })();
+  <% end %>
 });
     </script>
   <% end

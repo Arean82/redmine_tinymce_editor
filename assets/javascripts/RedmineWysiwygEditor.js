@@ -420,6 +420,8 @@ RedmineWysiwygEditor.prototype._initTinymce = function(setting) {
         editor.execCommand('mceToggleFormat', false, 'code');
       }
     });
+
+    self._initDraftAutosave(editor);
   };
 
   var toolbar = (self._format === 'textile') ?
@@ -476,6 +478,61 @@ RedmineWysiwygEditor.prototype._initTinymce = function(setting) {
     image_dimensions: isObjectResizable,
     paste_data_images: false
   }));
+};
+
+RedmineWysiwygEditor.prototype._initDraftAutosave = function(editor) {
+  var self = this;
+  var areaId = self._jstEditorTextArea.attr('id') || 'editor';
+  var storageKey = 'redmine_tinymce_draft:' + window.location.pathname + ':' + areaId;
+  var timerId = null;
+
+  editor.on('init', function() {
+    try {
+      var saved = window.localStorage.getItem(storageKey);
+      if (saved && saved !== editor.getContent()) {
+        editor.setContent(saved);
+        editor.notificationManager.open({
+          text: 'Restored unsaved draft from local auto-save.',
+          type: 'info',
+          timeout: 5000
+        });
+      }
+    } catch (e) {
+      // Ignore storage access errors in restricted environments
+    }
+
+    timerId = window.setInterval(function() {
+      if (editor.removed) {
+        window.clearInterval(timerId);
+        return;
+      }
+      try {
+        var content = editor.getContent();
+        if (content) {
+          window.localStorage.setItem(storageKey, content);
+        }
+      } catch (e) {
+        // Ignore quota/storage errors
+      }
+    }, 30000);
+  });
+
+  editor.on('remove', function() {
+    if (timerId !== null) {
+      window.clearInterval(timerId);
+    }
+  });
+
+  var form = self._jstEditorTextArea[0] && self._jstEditorTextArea[0].form;
+  if (form) {
+    $(form).on('submit', function() {
+      try {
+        window.localStorage.removeItem(storageKey);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    });
+  }
 };
 
 // Same data sources and syntax as Redmine's own textarea autocomplete
