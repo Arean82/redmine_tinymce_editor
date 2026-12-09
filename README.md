@@ -3,7 +3,7 @@
 [![Version](https://img.shields.io/badge/version-1.0.0-green.svg)](https://github.com/Arean82/redmine_tinymce_editor)
 [![TinyMCE](https://img.shields.io/badge/TinyMCE-8.12.0-blue.svg)](https://www.tiny.cloud/)
 [![Redmine](https://img.shields.io/badge/redmine-%3E%3D6.0.0-blue?logo=redmine&logoColor=%23B32024&labelColor=f0f0f0)](https://www.redmine.org)
-[![Ruby](https://img.shields.io/badge/ruby-%3E%3D3.2-red?logo=ruby&logoColor=white)](https://www.ruby-lang.org)
+[![Ruby](https://img.shields.io/badge/ruby-%3E%3D3.3-red?logo=ruby&logoColor=white)](https://www.ruby-lang.org)
 [![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](LICENSE)
 
 *Maintained and developed by **Arean Narrayan** (<arean@synorastudio.in>)*

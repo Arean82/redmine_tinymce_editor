@@ -1,5 +1,6 @@
 # Editor controller
 class EditorController < ApplicationController
+  accept_api_auth :users, :projects, :wikis, :presence, :read_receipt
   TERM_LEN_PUB_PROJ_MIN = 2
   AUTOCOMPLETE_NUM_MAX = 10
   AVATAR_SIZE = 16
