@@ -16,7 +16,7 @@
     "jquery": "3.7.1",
     "rwe-to-textile": "0.10.3",
     "rwe-turndown-plugin-gfm": "0.2.2",
-    "turndown": "7.1.1"
+    "turndown": "7.2.5"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",
