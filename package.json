@@ -1,23 +1,21 @@
 {
   "name": "redmine_tinymce_editor",
-  "version": "0.0.0",
-  "description": "Redmine WYSIWYG Editor plugin",
+  "version": "1.0.1",
+  "description": "Redmine TinyMCE Editor plugin",
   "scripts": {
     "eslint": "eslint assets/javascripts/RedmineTinymceEditor.js assets/javascripts/RedmineFormatPlugin.js",
     "test": "mocha test/*.js"
   },
-  "author": "Takeshi Nakamura",
+  "author": "Arean Narrayan",
   "license": "GPL-2.0",
-  "directories": {},
   "repository": {
     "type": "git",
-    "url": "https://github.com/taqueci/redmine_tinymce_editor.git"
+    "url": "https://github.com/Arean82/redmine_tinymce_editor.git"
   },
   "dependencies": {
     "jquery": "3.7.1",
     "rwe-to-textile": "0.10.3",
     "rwe-turndown-plugin-gfm": "0.2.2",
-    "tinymce": "8.9.3",
     "turndown": "7.1.1"
   },
   "devDependencies": {

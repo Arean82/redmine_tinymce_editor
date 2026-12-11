@@ -1,5 +1,5 @@
-// Temporarily disabled while investigating failures.
-suite.skip('RedmineFormatPlugin', function () {
+// Regression suite for the redmineformat TinyMCE plugin.
+suite('RedmineFormatPlugin', function () {
   setup(function () {
     var tempNode = document.createElement('div');
     tempNode.id = "tempNode";
@@ -33,6 +33,7 @@ suite.skip('RedmineFormatPlugin', function () {
   function withEditor(allowedEvents, testCallback) {
     tinymce.init({
       selector: '#wysiwyg',
+      license_key: 'gpl',
       theme: false,
       plugins: 'redmineformat',
       setup: function (editor) {

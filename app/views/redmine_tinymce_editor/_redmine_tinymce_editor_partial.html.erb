@@ -63,12 +63,6 @@ class RedmineTinymceEditorManager {
 
 function initRedmineTinymceEditor(element) {
   var setVisible = function() {
-    // Fixed for IE 11
-    const ua = navigator.userAgent;
-    if (ua.indexOf('Trident') !== -1) {
-      $('.jstElements').parent().addClass('tab-elements');
-    }
-
     $('.jstTabs, .jstElements, .jstEditor').css('visibility', 'visible');
   };
 
@@ -197,19 +191,53 @@ function initRedmineTinymceEditor(element) {
     textile: 'Textile',
     markdown: 'Markdown',
     common_mark: 'Markdown',
-    visual: '<%= l(:label_visual_editor) %>',
-    preview: '<%= l(:label_preview) %>',
-    project: '<%= l(:label_project) %>',
-    page: '<%= l(:label_wiki_page) %>',
-    text: '<%= l(:label_string) %>',
-    mainPage: '<%= l(:field_start_page) %>',
-    insertWikiLink: '<%= l(:label_insert_wiki_link) %>'
+    visual: '<%= j l(:label_visual_editor) %>',
+    preview: '<%= j l(:label_preview) %>',
+    project: '<%= j l(:label_project) %>',
+    page: '<%= j l(:label_wiki_page) %>',
+    text: '<%= j l(:label_string) %>',
+    mainPage: '<%= j l(:field_start_page) %>',
+    insertWikiLink: '<%= j l(:label_insert_wiki_link) %>',
+    ok: '<%= j l(:button_ok) %>',
+    cancel: '<%= j l(:button_cancel) %>',
+    code: '<%= j l(:label_tinymce_code) %>',
+    toc: '<%= j l(:label_tinymce_toc) %>',
+    tocEmpty: '<%= j l(:label_tinymce_toc_empty) %>',
+    caseChange: '<%= j l(:label_tinymce_case_change) %>',
+    upperCase: '<%= j l(:label_tinymce_upper_case) %>',
+    lowerCase: '<%= j l(:label_tinymce_lower_case) %>',
+    titleCase: '<%= j l(:label_tinymce_title_case) %>',
+    checklist: '<%= j l(:label_tinymce_checklist) %>',
+    taskItem: '<%= j l(:label_tinymce_task_item) %>',
+    template: '<%= j l(:label_tinymce_template) %>',
+    templateBug: '<%= j l(:label_tinymce_template_bug) %>',
+    templateHelpdesk: '<%= j l(:label_tinymce_template_helpdesk) %>',
+    templateMeeting: '<%= j l(:label_tinymce_template_meeting) %>',
+    formatPainter: '<%= j l(:label_tinymce_format_painter) %>',
+    footnote: '<%= j l(:label_tinymce_footnote) %>',
+    footnoteText: '<%= j l(:label_tinymce_footnote_text) %>',
+    math: '<%= j l(:label_tinymce_math) %>',
+    mathExpression: '<%= j l(:label_tinymce_math_expression) %>',
+    insert: '<%= j l(:label_tinymce_button_insert) %>',
+    save: '<%= j l(:label_tinymce_button_save) %>',
+    draftRestored: '<%= j l(:label_tinymce_draft_restored) %>',
+    cannedResponses: '<%= j l(:label_tinymce_canned_responses) %>'
   });
   rwe.setAttachments(allAttachments());
   if (isAttachmentUploadable($(element))) rwe.setAttachmentUploader(uploader);
 
   rwe.setHtmlTagAllowed(<%= html_tag_allowed ? 'true' : 'false' %>);
   rwe.setAutocomplete(true);
+  <%
+  canned_responses = Setting.plugin_redmine_tinymce_editor[:canned_responses].to_s.split("\n").filter_map do |line|
+    label, separator, body = line.partition('|')
+    next if separator.empty? || body.strip.empty?
+
+    {label: label.strip, html: body.strip}
+  end
+  %>
+  rwe.setCannedResponses(<%= raw canned_responses.to_json %>);
+  rwe.setEnabledPlugins(<%= raw Array(Setting.plugin_redmine_tinymce_editor[:enabled_plugins]).to_json %>);
   rwe.setTabModeSwitch(<%= (Setting.plugin_redmine_tinymce_editor[:visual_editor_mode_switch_tab] == '1') ? 'true' : 'false' %>);
   rwe.setDarkMode(<%= (Setting.plugin_redmine_tinymce_editor[:visual_editor_dark_mode] == '1') ? 'true' : 'false' %>);
 
@@ -243,55 +271,18 @@ $(function() {
   });
 
   <% if @issue && @issue.persisted? %>
-  <% enabled_plugins = Array(Setting.plugin_redmine_tinymce_editor['enabled_plugins']) %>
-  <% if enabled_plugins.include?('presence') || enabled_plugins.include?('read_receipts') %>
+  <% enabled_plugins = Array(Setting.plugin_redmine_tinymce_editor[:enabled_plugins]) %>
   (function() {
-    var issueId = <%= @issue.id %>;
-    var csrfToken = $('meta[name="csrf-token"]').attr('content');
-    var $statusBar = $('<div id="tinymce-collab-bar" style="font-size:12px;color:#666;margin:4px 0;"></div>');
-    var $subject = $('#content h2').first();
-    if ($subject.length) {
-      $statusBar.insertAfter($subject);
-    }
-
-    <% if enabled_plugins.include?('read_receipts') %>
-    function updateReadReceipt() {
-      $.ajax({
-        url: '<%= url_for(controller: "editor", action: "read_receipt") %>',
-        type: 'POST',
-        headers: { 'X-CSRF-Token': csrfToken },
-        data: { issue_id: issueId }
-      }).done(function(res) {
-        if (res && res.readers && res.readers.length) {
-          var names = res.readers.map(function(r) { return r.name; }).join(', ');
-          $statusBar.find('.tinymce-readers').remove();
-          $statusBar.append($('<span class="tinymce-readers"></span>').text('Read by: ' + names + ' '));
-        }
-      });
-    }
-    updateReadReceipt();
-    <% end %>
-
-    <% if enabled_plugins.include?('presence') %>
-    function pollPresence() {
-      $.ajax({
-        url: '<%= url_for(controller: "editor", action: "presence") %>',
-        type: 'POST',
-        headers: { 'X-CSRF-Token': csrfToken },
-        data: { issue_id: issueId }
-      }).done(function(res) {
-        $statusBar.find('.tinymce-presence').remove();
-        if (res && res.users && res.users.length) {
-          var names = res.users.map(function(u) { return u.name; }).join(', ');
-          $statusBar.prepend($('<span class="tinymce-presence" style="color:#1b7e3c;font-weight:600;margin-right:12px;"></span>').text('Viewing now: ' + names));
-        }
-      });
-    }
-    pollPresence();
-    window.setInterval(pollPresence, 15000);
-    <% end %>
+    RedmineTinymceEditor.Collab.init({
+      issueId: <%= @issue.id %>,
+      presenceUrl: <% if enabled_plugins.include?('presence') %><%= raw url_for(controller: 'editor', action: 'presence').to_json %><% else %>null<% end %>,
+      readReceiptUrl: <% if enabled_plugins.include?('read_receipts') %><%= raw url_for(controller: 'editor', action: 'read_receipt').to_json %><% else %>null<% end %>,
+      i18n: {
+        viewingNow: <%= raw l(:label_tinymce_viewing_now).to_json %>,
+        readBy: <%= raw l(:label_tinymce_read_by).to_json %>
+      }
+    });
   })();
-  <% end %>
   <% end %>
 });
     </script>

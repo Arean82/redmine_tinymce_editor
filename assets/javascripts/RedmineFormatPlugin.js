@@ -24,7 +24,7 @@
     }
 
     editor.on('SetContent', function () {
-      $('pre').filter(function (index, node) {
+      $('pre', editor.getBody()).filter(function (index, node) {
         return !!codeBlockLanguage(node);
       }).each(function (index, node) {
         var language = codeBlockLanguage(node);

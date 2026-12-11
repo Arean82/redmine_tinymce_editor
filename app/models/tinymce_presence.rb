@@ -1,4 +1,4 @@
-class TinymcePresence < ActiveRecord::Base
+class TinymcePresence < ApplicationRecord
   belongs_to :issue
   belongs_to :user
 end

@@ -24,7 +24,7 @@ if (typeof exports === 'object') {
         removeListener: () => {}
       });
 
-      var tinymce = require('tinymce');
+      var tinymce = require('../../assets/javascripts/tinymce/tinymce.js');
       global.tinymce = window.tinymce = tinymce;
 
       global.RedmineTinymceEditor =

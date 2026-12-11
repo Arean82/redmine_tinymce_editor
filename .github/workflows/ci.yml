@@ -1,0 +1,134 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  javascript:
+    name: JavaScript (ESLint + mocha)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: ESLint
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run eslint 2>&1 | tee eslint.log
+
+      - name: Mocha
+        shell: bash
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee mocha.log
+
+      - name: Upload JavaScript logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: javascript-logs
+          path: |
+            eslint.log
+            mocha.log
+          if-no-files-found: ignore
+
+  ruby:
+    name: Ruby (RuboCop)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - name: RuboCop
+        shell: bash
+        run: |
+          set -o pipefail
+          bundle exec rubocop 2>&1 | tee rubocop.log
+
+      - name: Upload Ruby logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruby-logs
+          path: rubocop.log
+          if-no-files-found: ignore
+
+  redmine:
+    name: Redmine integration (plugin unit tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Redmine
+        uses: actions/checkout@v4
+        with:
+          repository: redmine/redmine
+          ref: 7.0-stable
+          path: redmine
+
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+        with:
+          path: redmine/plugins/redmine_tinymce_editor
+
+      - name: Configure SQLite test database
+        working-directory: redmine
+        run: |
+          printf 'test:\n  adapter: sqlite3\n  database: db/redmine_test.sqlite3\n' > config/database.yml
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          working-directory: redmine
+          bundler-cache: true
+
+      - name: Prepare database
+        working-directory: redmine
+        env:
+          RAILS_ENV: test
+        run: bundle exec rake db:migrate
+
+      - name: Migrate plugin
+        working-directory: redmine
+        env:
+          RAILS_ENV: test
+        run: bundle exec rake redmine:plugins:migrate
+
+      - name: Run plugin unit tests
+        working-directory: redmine
+        env:
+          RAILS_ENV: test
+        shell: bash
+        run: |
+          set -o pipefail
+          bundle exec rails test plugins/redmine_tinymce_editor/test/unit 2>&1 | tee plugin-tests.log
+
+      - name: Upload Redmine logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redmine-logs
+          path: |
+            redmine/plugin-tests.log
+            redmine/log/test.log
+          if-no-files-found: ignore

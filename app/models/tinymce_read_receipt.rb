@@ -1,4 +1,4 @@
-class TinymceReadReceipt < ActiveRecord::Base
+class TinymceReadReceipt < ApplicationRecord
   belongs_to :issue
   belongs_to :user
 end

@@ -1,33 +1,29 @@
 # Editor controller
 class EditorController < ApplicationController
   accept_api_auth :users, :projects, :wikis, :presence, :read_receipt
-  TERM_LEN_PUB_PROJ_MIN = 2
   AUTOCOMPLETE_NUM_MAX = 10
   AVATAR_SIZE = 16
+  PRESENCE_TTL = 45.seconds
+  READ_RECEIPT_TTL = 30.days
+  READ_RECEIPT_LIMIT = 10
 
   def users
-    term = params[:q] || ''
+    project = Project.find(params[:project])
+    return render_error(status: 403) unless authorized?(project)
 
-    proj = Project.find(params[:project])
-
-    raise unless authorized?(proj)
-
-    is_public = proj.is_public && (term.length >= TERM_LEN_PUB_PROJ_MIN)
-    scope = is_public ? User.all : proj.users
-
-    users = scope.active.visible.sorted.like(term)
-                 .where.not(id: params[:exclude])
-                 .limit(AUTOCOMPLETE_NUM_MAX).to_a
+    users = project.users.active.visible.sorted.like(params[:q].to_s)
+                   .where.not(id: params[:exclude])
+                   .limit(AUTOCOMPLETE_NUM_MAX).to_a
 
     render json: users.map { |user|
       {
-        label: user.name.to_s,
         id: user.id.to_s,
+        login: user.login.to_s,
+        name: user.name.to_s,
+        label: user.name.to_s,
         avatar: avatar_image_tag(user)
       }
     }
-  rescue StandardError
-    render_error status: 403
   end
 
   def projects
@@ -38,57 +34,68 @@ class EditorController < ApplicationController
         name: proj.name.to_s
       }
     }
-  rescue StandardError
-    render_error status: 403
   end
 
   def wikis
-    proj = Project.find(params[:project_id])
+    project = Project.find(params[:project_id])
+    return render_error(status: 403) unless authorized?(project)
 
-    raise unless authorized?(proj)
+    wiki = project.wiki
+    return render(json: []) unless wiki && User.current.allowed_to?(:view_wiki_pages, project)
 
-    pages = proj.wiki.pages.reorder("#{WikiPage.table_name}.title")
+    pages = wiki.pages.reorder("#{WikiPage.table_name}.title")
 
     render json: pages.map { |p|
       {
         title: p.title.to_s
       }
     }
-  rescue StandardError
-    render_error status: 403
   end
 
   def presence
-    issue_id = params[:issue_id].to_i
-    return render(json: { users: [] }) if issue_id <= 0 || User.current.anonymous?
+    issue = visible_issue(params[:issue_id])
+    return render(json: { users: [] }) unless issue
 
     now = Time.current
-    record = TinymcePresence.find_or_initialize_by(issue_id: issue_id, user_id: User.current.id)
+    record = TinymcePresence.find_or_initialize_by(issue_id: issue.id, user_id: User.current.id)
     record.last_seen_at = now
     record.save!
 
-    TinymcePresence.where('last_seen_at < ?', now - 45.seconds).delete_all
-    active = TinymcePresence.includes(:user).where(issue_id: issue_id).where.not(user_id: User.current.id)
+    TinymcePresence.where('last_seen_at < ?', now - PRESENCE_TTL).delete_all
+    active = TinymcePresence.includes(:user).where(issue_id: issue.id).where.not(user_id: User.current.id)
     users = active.filter_map { |p| p.user ? { id: p.user.id, name: p.user.name } : nil }
 
     render json: { users: users }
   end
 
   def read_receipt
-    issue_id = params[:issue_id].to_i
-    return render(json: { readers: [] }) if issue_id <= 0 || User.current.anonymous?
+    issue = visible_issue(params[:issue_id])
+    return render(json: { readers: [] }) unless issue
 
     now = Time.current
-    record = TinymceReadReceipt.find_or_initialize_by(issue_id: issue_id, user_id: User.current.id)
+    record = TinymceReadReceipt.find_or_initialize_by(issue_id: issue.id, user_id: User.current.id)
     record.last_read_at = now
     record.save!
 
-    receipts = TinymceReadReceipt.includes(:user).where(issue_id: issue_id).order(last_read_at: :desc).limit(10)
+    TinymceReadReceipt.where('last_read_at < ?', now - READ_RECEIPT_TTL).delete_all
+
+    receipts = TinymceReadReceipt.includes(:user)
+                                 .where(issue_id: issue.id)
+                                 .order(last_read_at: :desc)
+                                 .limit(READ_RECEIPT_LIMIT)
     readers = receipts.filter_map do |r|
       r.user ? { id: r.user.id, name: r.user.name, last_read_at: r.last_read_at.iso8601 } : nil
     end
 
     render json: { readers: readers }
+  end
+
+  # Collaborators may only see (and record) activity on issues they can read.
+  def visible_issue(issue_id)
+    id = issue_id.to_i
+    return nil if id <= 0 || User.current.anonymous?
+
+    Issue.visible.find_by(id: id)
   end
 
   def authorized?(project)
