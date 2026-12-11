@@ -1,5 +1,3 @@
-require File.expand_path('redmine_tinymce_editor/associations', __dir__)
-
 # Redmine WYSIWYG Editor hook listener
 class RedmineTinymceEditor < Redmine::Hook::ViewListener
   render_on :view_layouts_base_html_head,
@@ -53,6 +51,33 @@ class RedmineTinymceEditor < Redmine::Hook::ViewListener
       logins << login unless login.empty?
     end
     logins.uniq
+  end
+end
+
+# Mixins that delete collaboration rows together with the owning record.
+# Defined in this file on purpose: the plugin's lib directory is registered as
+# a Zeitwerk root, so a separate lib/redmine_tinymce_editor/associations.rb
+# would have to define RedmineTinymceEditor::Associations and eager loading
+# fails when the constant does not match the path.
+module TinymceEditor
+  # Removes collaboration rows when the owning issue is destroyed.
+  module IssueAssociations
+    def self.included(base)
+      base.class_eval do
+        has_many :tinymce_presences, dependent: :delete_all, inverse_of: :issue
+        has_many :tinymce_read_receipts, dependent: :delete_all, inverse_of: :issue
+      end
+    end
+  end
+
+  # Removes collaboration rows when the owning user is destroyed.
+  module UserAssociations
+    def self.included(base)
+      base.class_eval do
+        has_many :tinymce_presences, dependent: :delete_all, inverse_of: :user
+        has_many :tinymce_read_receipts, dependent: :delete_all, inverse_of: :user
+      end
+    end
   end
 end
 
