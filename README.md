@@ -45,12 +45,12 @@
 
 1. Clone `redmine_tinymce_editor` into `/path/to/redmine/plugins/redmine_tinymce_editor`:
    ```bash
-   cd /path/to/redmine/plugins
+   cd $REDMINE_HOME     # your Redmine home directory (or cd /path/to/redmine )
    git clone https://github.com/Arean82/redmine_tinymce_editor.git
    ```
 2. Run plugin migrations (for Presence & Read Receipts; no extra gems or `tinymce-rails` needed):
    ```bash
-   cd /path/to/redmine
+   cd $REDMINE_HOME     # your Redmine home directory (or cd /path/to/redmine )
    bundle exec rake redmine:plugins:migrate RAILS_ENV=production
    ```
 3. Restart Redmine:
@@ -76,7 +76,8 @@
 
 For plugin developers running linting or JS unit tests:
 ```bash
-cd /path/to/redmine/plugins/redmine_tinymce_editor
+cd $REDMINE_HOME     # your Redmine home directory (or cd /path/to/redmine )
+cd plugins/redmine_tinymce_editor
 npm install
 npm run eslint
 npm test
