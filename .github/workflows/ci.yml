@@ -18,7 +18,7 @@ jobs:
     name: JavaScript (ESLint + mocha)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
@@ -54,7 +54,7 @@ jobs:
     name: Ruby (RuboCop)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: ruby/setup-ruby@v1
         with:
@@ -80,14 +80,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Redmine
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: redmine/redmine
           ref: 7.0-stable
           path: redmine
 
       - name: Checkout plugin
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: redmine/plugins/redmine_tinymce_editor
 
