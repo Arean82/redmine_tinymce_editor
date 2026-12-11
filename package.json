@@ -19,7 +19,7 @@
     "turndown": "7.1.1"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.5",
+    "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
     "chai": "^6.2.2",
     "eslint": "^10.3.0",
