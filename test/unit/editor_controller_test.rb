@@ -2,7 +2,7 @@ require File.expand_path('../test_helper', __dir__)
 
 # Covers the authorisation rules of the collaboration endpoints: a user may
 # only record and read activity for issues they are allowed to see.
-class EditorCollaborationTest < Redmine::ControllerTest
+class EditorControllerTest < Redmine::ControllerTest
   def setup
     super
     User.current = nil

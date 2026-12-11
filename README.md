@@ -5,7 +5,7 @@
 [![CodeQL](https://github.com/Arean82/redmine_tinymce_editor/actions/workflows/codeql.yml/badge.svg)](https://github.com/Arean82/redmine_tinymce_editor/actions/workflows/codeql.yml)
 [![TinyMCE](https://img.shields.io/badge/TinyMCE-8.12.0-blue.svg)](https://www.tiny.cloud/)
 [![Redmine](https://img.shields.io/badge/redmine-%3E%3D6.0.0-blue?logo=redmine&logoColor=%23B32024&labelColor=f0f0f0)](https://www.redmine.org)
-[![Ruby](https://img.shields.io/badge/ruby-%3E%3D3.3-red?logo=ruby&logoColor=white)](https://www.ruby-lang.org)
+[![Ruby](https://img.shields.io/badge/ruby-3.3%20--%204.0-red?logo=ruby&logoColor=white)](https://www.ruby-lang.org)
 [![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](LICENSE)
 
 *Maintained and developed by **Arean Narrayan** (<arean@synorastudio.in>)*
@@ -75,9 +75,20 @@ directory and restart Redmine. If you deploy from a git checkout, run
 | :--- | :--- | :--- |
 | Redmine 7.0.x | ✅ | CI job `Redmine 7.0-stable` |
 | Redmine 6.0.x | ✅ | CI job `Redmine 6.0-stable` |
-| Ruby 3.2 – 3.4 | ✅ | CI (3.3 for 6.0, 3.4 for 7.0) |
+| Ruby 3.3 | ⚠️ | upstream **legacy maintenance** (EOL 2027-03-31 expected) — CI job `Redmine 6.0-stable` |
+| Ruby 3.4 | ✅ | upstream normal maintenance — CI job `Redmine 7.0-stable` |
+| Ruby 4.0 | ✅ | upstream normal maintenance; Redmine 7.0 requires `>= 3.2.0, < 4.1.0` and Redmine's own CI covers 4.0; **not yet in this plugin's CI matrix** |
 | TinyMCE | 8.12.0 (vendored) | `RedmineTinymceEditor.js` |
 | Database | any Redmine-supported adapter | plugin stores no adapter-specific SQL |
+
+The plugin contains no version-specific Ruby code: it uses Active Record,
+Active Job and Rails hooks only. Ruby 4.0 therefore runs on the same code path
+as 3.4, but the compatibility claim for 4.0 rests on Redmine's constraint and
+Redmine's own CI rather than on a plugin CI job.
+
+Ruby 3.2 is deliberately not listed: it reached end-of-life on 2026-04-01 and
+receives no fixes. Redmine 6.0's Gemfile still accepts `>= 3.2.0`, but the
+plugin is only exercised on 3.3 and 3.4, so no support is claimed for 3.2.
 
 ---
 
@@ -106,8 +117,22 @@ npm test
 
 The JS suite loads the `tinymce` engine from the vendored
 `assets/javascripts/tinymce/` build, so tests always exercise the same
-version that ships to users. Ruby unit tests live in `test/unit` and run
-through Redmine's own test harness.
+version that ships to users. Ruby tests live in `test/unit`:
+
+| File | Covers |
+| :--- | :--- |
+| `tinymce_mention_test.rb` | `@login` parsing: allowed characters, e-mail and code-block exclusion, deduplication |
+| `editor_controller_test.rb` | `/editor/*` authorisation: visibility scoping, anonymous and unknown-issue responses, member-scoped user autocomplete |
+
+They run through Redmine's own harness, from the Redmine root:
+
+```bash
+cd $REDMINE_HOME
+RAILS_ENV=test bin/rails test plugins/redmine_tinymce_editor/test/unit
+```
+
+Use the Ruby that Redmine's bundle was installed for; `bundle` from a different
+Ruby will report `command not found: rails`.
 
 ---
 
@@ -115,7 +140,7 @@ through Redmine's own test harness.
 
 | Workflow | Trigger | What it does |
 | :--- | :--- | :--- |
-| `CI` | every push / pull request | ESLint, mocha, RuboCop and the plugin's Redmine tests, the latter against **both Redmine 6.0-stable and 7.0-stable** (matrix). Each step tees its output to a `.log` file that is uploaded as a workflow artifact, so a failing run can be diagnosed after the fact. |
+| `CI` | every push / pull request | ESLint, mocha, RuboCop and the plugin's Redmine tests, the latter against **both Redmine 6.0-stable (Ruby 3.3) and 7.0-stable (Ruby 3.4)** (matrix). Each step tees its output to a `.log` file that is uploaded as a workflow artifact, so a failing run can be diagnosed after the fact. |
 | `CodeQL` | push to `main`, pull requests, weekly | JavaScript security and quality analysis. |
 | `Release` | pushing a `v*` tag | Builds `redmine_tinymce_editor-<version>.zip` and publishes a GitHub release using the matching `CHANGELOG.md` section. |
 | Dependabot | weekly | npm, Bundler and GitHub Actions updates. |

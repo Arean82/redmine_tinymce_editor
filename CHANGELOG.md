@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Canned response menu**: `Title | Content` entries configured in the plugin
   settings are now inserted from a toolbar menu.
 - **Ruby tests**: mention parsing (`test/unit/tinymce_mention_test.rb`) and
-  collaboration endpoints (`test/unit/editor_collaboration_test.rb`), the latter
+  collaboration endpoints (`test/unit/editor_controller_test.rb`), the latter
   covering visibility scoping, anonymous access, unknown issues and
   member-scoped user autocomplete.
 - **Collaboration module** (`RedmineTinymceEditor.Collab`) for presence and read
