@@ -42,7 +42,7 @@ jobs:
 
       - name: Upload JavaScript logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: javascript-logs
           path: |
@@ -69,7 +69,7 @@ jobs:
 
       - name: Upload Ruby logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ruby-logs
           path: rubocop.log
@@ -125,7 +125,7 @@ jobs:
 
       - name: Upload Redmine logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: redmine-logs
           path: |
