@@ -14,7 +14,7 @@
 
 ## Overview
 
-**Redmine TinyMCE Editor (`v1.0.1`)** is a self-contained, enterprise-ready WYSIWYG rich-text editor plugin for **Redmine 6.0+ & 7.0+** powered by **TinyMCE 8.12.0**. It upgrades Redmine's default Textile/Markdown textareas into a modern visual editing experience across issues, helpdesk tickets, notes, and wiki pages—with **zero Node.js/npm build steps required** on installation.
+**Redmine TinyMCE Editor (`v1.0.1`)** is a self-contained, enterprise-ready WYSIWYG rich-text editor plugin for **Redmine 6.0 and 7.0** (both branches are exercised by CI on every push) powered by **TinyMCE 8.12.0**. It upgrades Redmine's default Textile/Markdown textareas into a modern visual editing experience across issues, helpdesk tickets, notes, and wiki pages—with **zero Node.js/npm build steps required** on installation.
 
 ---
 
@@ -63,7 +63,21 @@
    sudo systemctl restart redmine
    ```
 4. Enable **Visual Editor** under **Project → Settings → Modules**.
-5. Configure global options (Mode Switch Tab, Dark Mode) under **Administration → Plugins → Redmine TinyMCE Editor plugin → Configure**.
+5. Configure global options (Mode Switch Tab, Dark Mode, feature grid, canned responses) under **Administration → Plugins → Redmine TinyMCE Editor plugin → Configure**.
+
+**Upgrading:** no new migration and no gem changes — replace the plugin
+directory and restart Redmine. If you deploy from a git checkout, run
+`npm install` once only if you intend to run the JavaScript test suite.
+
+### Compatibility
+
+| Component | Supported | Verified by |
+| :--- | :--- | :--- |
+| Redmine 7.0.x | ✅ | CI job `Redmine 7.0-stable` |
+| Redmine 6.0.x | ✅ | CI job `Redmine 6.0-stable` |
+| Ruby 3.2 – 3.4 | ✅ | CI (3.3 for 6.0, 3.4 for 7.0) |
+| TinyMCE | 8.12.0 (vendored) | `RedmineTinymceEditor.js` |
+| Database | any Redmine-supported adapter | plugin stores no adapter-specific SQL |
 
 ---
 
@@ -101,13 +115,13 @@ through Redmine's own test harness.
 
 | Workflow | Trigger | What it does |
 | :--- | :--- | :--- |
-| `CI` | every push / pull request | ESLint, mocha, RuboCop and the plugin's Redmine unit tests. Each step tees its output to a `.log` file that is uploaded as a workflow artifact, so a failing run can be diagnosed after the fact. |
+| `CI` | every push / pull request | ESLint, mocha, RuboCop and the plugin's Redmine tests, the latter against **both Redmine 6.0-stable and 7.0-stable** (matrix). Each step tees its output to a `.log` file that is uploaded as a workflow artifact, so a failing run can be diagnosed after the fact. |
 | `CodeQL` | push to `main`, pull requests, weekly | JavaScript security and quality analysis. |
 | `Release` | pushing a `v*` tag | Builds `redmine_tinymce_editor-<version>.zip` and publishes a GitHub release using the matching `CHANGELOG.md` section. |
 | Dependabot | weekly | npm, Bundler and GitHub Actions updates. |
 
 To cut a release, update the version in `init.rb`, `package.json` and
-`CHANGELOG.md`, then push an annotated tag:
+`CHANGELOG.md` (and `RELEASE_NOTES.md`), then push an annotated tag:
 
 ```bash
 git tag -a v1.0.1 -m "v1.0.1"
@@ -119,7 +133,7 @@ git push origin v1.0.1
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for the full history. Version 1.0.1 covers the
-settings, localisation, collaboration and security fixes.
+settings, localisation, editor-bootstrap, collaboration and security fixes.
 
 ## Security
 

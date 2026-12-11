@@ -7,6 +7,9 @@
 | 1.0.x   | ✅        |
 | < 1.0   | ❌        |
 
+The `1.0.x` line is exercised by CI against both Redmine `6.0-stable` and
+`7.0-stable`.
+
 ## Reporting a vulnerability
 
 Please **do not** open a public issue for security problems.

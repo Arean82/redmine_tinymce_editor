@@ -1,11 +1,13 @@
-# Editor controller
+# Serves the JSON endpoints used by the editor JavaScript. These are internal
+# session-authenticated endpoints, not part of Redmine's REST API.
 class EditorController < ApplicationController
-  accept_api_auth :users, :projects, :wikis, :presence, :read_receipt
   AUTOCOMPLETE_NUM_MAX = 10
   AVATAR_SIZE = 16
   PRESENCE_TTL = 45.seconds
   READ_RECEIPT_TTL = 30.days
   READ_RECEIPT_LIMIT = 10
+  GLOBAL_PURGE_INTERVAL = 1.hour
+  GLOBAL_PURGE_CACHE_KEY = 'redmine_tinymce_editor/last_global_purge'.freeze
 
   def users
     project = Project.find(params[:project])
@@ -61,7 +63,10 @@ class EditorController < ApplicationController
     record.last_seen_at = now
     record.save!
 
-    TinymcePresence.where('last_seen_at < ?', now - PRESENCE_TTL).delete_all
+    TinymcePresence.where(issue_id: issue.id)
+                   .where('last_seen_at < ?', now - PRESENCE_TTL).delete_all
+    purge_expired_collaboration_rows(now)
+
     active = TinymcePresence.includes(:user).where(issue_id: issue.id).where.not(user_id: User.current.id)
     users = active.filter_map { |p| p.user ? { id: p.user.id, name: p.user.name } : nil }
 
@@ -77,7 +82,9 @@ class EditorController < ApplicationController
     record.last_read_at = now
     record.save!
 
-    TinymceReadReceipt.where('last_read_at < ?', now - READ_RECEIPT_TTL).delete_all
+    TinymceReadReceipt.where(issue_id: issue.id)
+                      .where('last_read_at < ?', now - READ_RECEIPT_TTL).delete_all
+    purge_expired_collaboration_rows(now)
 
     receipts = TinymceReadReceipt.includes(:user)
                                  .where(issue_id: issue.id)
@@ -96,6 +103,19 @@ class EditorController < ApplicationController
     return nil if id <= 0 || User.current.anonymous?
 
     Issue.visible.find_by(id: id)
+  end
+
+  # Stale rows are removed for the current issue on every poll, and table-wide
+  # at most once per GLOBAL_PURGE_INTERVAL so polling never turns into a
+  # full-table DELETE on each request.
+  def purge_expired_collaboration_rows(now = Time.current)
+    last_run = Rails.cache.read(GLOBAL_PURGE_CACHE_KEY).to_i
+
+    return if last_run.positive? && (now.to_i - last_run) < GLOBAL_PURGE_INTERVAL.to_i
+
+    TinymcePresence.where('last_seen_at < ?', now - PRESENCE_TTL).delete_all
+    TinymceReadReceipt.where('last_read_at < ?', now - READ_RECEIPT_TTL).delete_all
+    Rails.cache.write(GLOBAL_PURGE_CACHE_KEY, now.to_i)
   end
 
   def authorized?(project)

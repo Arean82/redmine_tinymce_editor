@@ -1,9 +1,14 @@
-require:
+plugins:
+  - rubocop-performance
   - rubocop-rails
 
 AllCops:
+  TargetRubyVersion: 3.2
+  TargetRailsVersion: 8.1
   Exclude:
     - 'vendor/**/*'
+    - 'assets/**/*'
+    - 'node_modules/**/*'
 
 Style/FrozenStringLiteralComment:
   Enabled: false
@@ -13,3 +18,10 @@ Metrics/MethodLength:
 
 Metrics/AbcSize:
   Max: 35
+
+# The collaboration tables track last_seen_at/last_read_at instead of
+# created_at/updated_at; the migration has already been applied in the wild,
+# so adding timestamps now would make the file disagree with existing schemas.
+Rails/CreateTableWithTimestamps:
+  Exclude:
+    - 'db/migrate/**/*'

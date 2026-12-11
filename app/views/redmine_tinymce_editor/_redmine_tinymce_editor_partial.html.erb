@@ -53,30 +53,72 @@ class RedmineTinymceEditorManager {
   update() {
     this.editors = $('.jstEditor').map((index, element) => {
       return this.find(element) || initRedmineTinymceEditor(element);
-    }).get();
+    }).get().filter((editor) => !!editor);
   }
 
   find(element) {
-    return this.editors.find(x => $(element).is(x._jstEditor));
+    return this.editors.find(x => x && $(element).is(x._jstEditor));
   }
 }
 
-function initRedmineTinymceEditor(element) {
-  var setVisible = function() {
-    $('.jstTabs, .jstElements, .jstEditor').css('visibility', 'visible');
-  };
-
+// Resolves the preview endpoint without assuming the anchor carries an
+// inline onclick handler, which is not guaranteed across Redmine versions.
+function findPreviewUrl(element) {
   var previewTab = $('.jstTabs .tab-preview');
+
+  if (previewTab.length > 0 && previewTab.data('url')) {
+    return previewTab.data('url');
+  }
+
   var previewButton = $('a[accesskey=r]');
 
-  var previewUrl = (previewTab.length > 0) ? previewTab.data('url') :
-      (previewButton.length > 0) ?
-      previewButton.attr('onclick').match(/submitPreview\("(.+?)",/)[1] :
-      null;
+  if (previewButton.length > 0) {
+    var onclick = previewButton.attr('onclick');
+
+    if (onclick) {
+      var m = onclick.match(/submitPreview\("(.+?)",/);
+
+      if (m) return m[1];
+    }
+  }
+
+  // Fails while editing a note, which has no preview tab.
+  var notePreview = $(element).closest('form').find('.tab-preview').first();
+
+  if (notePreview.length > 0 && notePreview.data('url')) {
+    return notePreview.data('url');
+  }
+
+  return null;
+}
+
+function showRedmineTinymceEditors() {
+  $('.jstTabs, .jstElements, .jstEditor').css('visibility', 'visible');
+}
+
+function initRedmineTinymceEditor(element) {
+  try {
+    return createRedmineTinymceEditor(element);
+  } catch (e) {
+    // Never leave the markup editor hidden because of an init failure.
+    if (window.console && typeof window.console.error === 'function') {
+      window.console.error('redmine_tinymce_editor: init failed', e);
+    }
+
+    showRedmineTinymceEditors();
+
+    return null;
+  }
+}
+
+function createRedmineTinymceEditor(element) {
+  var setVisible = showRedmineTinymceEditors;
+
+  var previewUrl = findPreviewUrl(element);
 
   if (!previewUrl) {
     setVisible();
-    return;
+    return null;
   }
 
   var allAttachments = function() {
@@ -89,7 +131,9 @@ function initRedmineTinymceEditor(element) {
         var name = $(this).find('input.filename').val();
         var m = token.match(/^(\d+)\./);
 
-        attachments.push({id: parseInt(m[1]), name: name});
+        if (m) {
+          attachments.push({id: parseInt(m[1], 10), name: name});
+        }
       }
     });
 
@@ -154,10 +198,14 @@ function initRedmineTinymceEditor(element) {
         var a = allAttachments();
         var m = xhr.responseText.match(/attachments\/(\d+)\.js/);
 
-        // Adds attachment which has been uploaded just now.
-        a.push({id: parseInt(m[1]), name: settings.data.name});
+        if (m) {
+          // Adds attachment which has been uploaded just now.
+          var uploaded = (settings.data && settings.data.name) || '';
 
-        rwe.setAttachments(a);
+          a.push({id: parseInt(m[1], 10), name: uploaded});
+
+          rwe.setAttachments(a);
+        }
       } else if (/\/attachments\/\d+\.js/.test(url)) {
         // Update when an attachment is deleted.
         rwe.setAttachments(allAttachments());

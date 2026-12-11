@@ -1,3 +1,4 @@
+# Notifies users that they were mentioned in an issue.
 class TinymceMentionMailer < Mailer
   def mention_notification(user, issue, author)
     @user = user

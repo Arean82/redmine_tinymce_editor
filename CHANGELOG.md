@@ -10,9 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **CI/CD pipeline** (`.github/workflows/ci.yml`): ESLint, mocha, RuboCop and
-  Redmine plugin unit tests run on every push and pull request. Every command
-  tees its output to a log that is uploaded as a workflow artifact, so a red
-  build can be diagnosed from the run without re-running it.
+  the plugin's Redmine tests, the latter against **both `6.0-stable` and
+  `7.0-stable`** via a matrix. Every command tees its output to a `.log` file
+  that is uploaded as a workflow artifact, so a red build can be diagnosed from
+  the run without re-running it.
 - **Release automation** (`.github/workflows/release.yml`): pushing a `v*` tag
   builds the plugin archive and publishes a GitHub release whose notes are
   extracted from this changelog.
@@ -23,7 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   translated through Redmine i18n (`en`, `de`, `fr`, `ja`, `cs`).
 - **Canned response menu**: `Title | Content` entries configured in the plugin
   settings are now inserted from a toolbar menu.
-- **Ruby unit tests** for mention parsing (`test/unit`).
+- **Ruby tests**: mention parsing (`test/unit/tinymce_mention_test.rb`) and
+  collaboration endpoints (`test/unit/editor_collaboration_test.rb`), the latter
+  covering visibility scoping, anonymous access, unknown issues and
+  member-scoped user autocomplete.
 - **Collaboration module** (`RedmineTinymceEditor.Collab`) for presence and read
   receipts, with i18n strings, CSRF handling and pause-on-hidden-tab.
 
@@ -38,12 +42,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   production can no longer drift apart; the npm `tinymce` dependency was
   dropped and the lockfile kept consistent.
 - `package.json` / `package-lock.json` metadata now match the plugin (name,
-  version, author, repository).
+  author, repository).
 - Plugin models inherit `ApplicationRecord`.
 - Legacy `tinymce-5`/`tinymce-5-dark` skins and per-skin TypeScript sources were
   removed from the vendored tree; IE11-specific code was dropped.
 - Checklist output is formatter-aware: `- [ ]` for CommonMark, `☐` for
   Textile/Markdown where the formatter has no task-list support.
+- Collaboration cleanup no longer runs a table-wide `DELETE` on every poll:
+  expired rows are purged for the current issue each time and the whole tables
+  at most once per hour, tracked through `Rails.cache`.
+- Lint gems live only in `gemfiles/ci.gemfile`; the plugin `Gemfile` stays
+  comment-only so Redmine's root Gemfile (which evals every
+  `plugins/*/Gemfile`) cannot pick up conflicting pins.
 
 ### Fixed
 
@@ -74,6 +84,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mention notifications now also fire when the issue description changes, skip
   users whose notification preference is *No events*, and ignore `@` inside
   code blocks, inline code and e-mail addresses.
+- **The editor could stay hidden.** Building the preview URL dereferenced
+  `attr('onclick')` without a null check, so a page whose preview anchor had no
+  inline handler threw a `TypeError` before the step that makes the toolbar
+  visible. The lookup now checks the preview tab, the anchor's `onclick` and the
+  form's own preview tab in turn, and the whole initialiser is wrapped so any
+  unexpected failure restores the plain markup editor instead of hiding it.
+- A malformed attachment token aborted attachment collection; such tokens are
+  skipped, and attachment ids are parsed with an explicit radix.
+- The upload-success handler no longer dereferences the response match or
+  `settings.data.name` without guards.
+- Removed the obsolete `.travis.yml`, which ran `bundle exec rubocop` against a
+  plugin `Gemfile` that declares no gems, and removed a stray `Gemfile.lock`.
 
 ### Security
 
@@ -89,6 +111,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Locale strings are escaped when injected into inline JavaScript, and mention
   logins are validated against Redmine's allowed login character set.
 - All collaboration requests carry the Rails CSRF token.
+- `accept_api_auth` was removed from the editor controller: the `/editor/*`
+  endpoints are internal, session-authenticated JSON endpoints, not Redmine's
+  REST API, and no longer accept API-key authentication.
 
 ## [1.0.0] - 2026-11-28
 

@@ -35,6 +35,8 @@ suite('RedmineFormatPlugin', function () {
       selector: '#wysiwyg',
       license_key: 'gpl',
       theme: false,
+      skin: false,
+      content_css: false,
       plugins: 'redmineformat',
       setup: function (editor) {
         editor.on('init', function(e) {
@@ -55,7 +57,7 @@ suite('RedmineFormatPlugin', function () {
   suite('SetContent handler', function () {
     test('should normalize code block', function (done) {
       withEditor('SetContent', function (editor) {
-        var c = '<p><pre><code class="java syntaxhl">foo<br>bar</code></pre></p>';
+        var c = '<pre><code class="java syntaxhl">foo<br>bar</code></pre>';
         editor.setContent(c);
         assert.equal(editor.getContent(), '<pre class="language-java">foo\nbar</pre>');
         done();
@@ -66,9 +68,9 @@ suite('RedmineFormatPlugin', function () {
   suite('PreProcess handler', function () {
     test('should convert br to nl and normalize text', function (done) {
       withEditor('PreProcess', function (editor) {
-        var c = '<p><pre>foo<br>bar</pre></p>';
+        var c = '<pre>foo<br>bar</pre>';
         editor.on('PreProcess', function (e) {
-          var pre = editor.$('pre', e.node)[0];
+          var pre = editor.dom.select('pre', e.node)[0];
           assert.equal(pre.childNodes.length, 1, 'child node count');
           assert.equal(pre.firstChild.nodeType, window.Node.TEXT_NODE, 'node type');
         });

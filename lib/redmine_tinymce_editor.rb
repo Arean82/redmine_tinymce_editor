@@ -48,8 +48,8 @@ class RedmineTinymceEditor < Redmine::Hook::ViewListener
                 .gsub(/`[^`\n]*`/, ' ')
 
     logins = []
-    plain.scan(/(?<![A-Za-z0-9_.\-@])@([A-Za-z0-9_.\-]+)/) do |match|
-      login = match.first.sub(/[.\-]+\z/, '')
+    plain.scan(/(?<![A-Za-z0-9_.@-])@([A-Za-z0-9_.-]+)/) do |match|
+      login = match.first.sub(/[.-]+\z/, '')
       logins << login unless login.empty?
     end
     logins.uniq
@@ -57,10 +57,6 @@ class RedmineTinymceEditor < Redmine::Hook::ViewListener
 end
 
 Rails.configuration.to_prepare do
-  unless Issue.include?(TinymceEditor::IssueAssociations)
-    Issue.include(TinymceEditor::IssueAssociations)
-  end
-  unless User.include?(TinymceEditor::UserAssociations)
-    User.include(TinymceEditor::UserAssociations)
-  end
+  Issue.include(TinymceEditor::IssueAssociations) unless Issue.include?(TinymceEditor::IssueAssociations)
+  User.include(TinymceEditor::UserAssociations) unless User.include?(TinymceEditor::UserAssociations)
 end

@@ -1,8 +1,9 @@
-require File.expand_path('../../test_helper', __FILE__)
+require File.expand_path('../test_helper', __dir__)
 
 class TinymceMentionTest < ActiveSupport::TestCase
   def setup
-    @hook = RedmineTinymceEditor.new
+    # Redmine hook listeners include Singleton, so #new is private.
+    @hook = RedmineTinymceEditor.instance
   end
 
   def logins(text)

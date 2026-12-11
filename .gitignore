@@ -4,3 +4,4 @@
 *.log
 
 /_data
+/gemfiles/*.lock

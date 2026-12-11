@@ -1,0 +1,11 @@
+# Linting gems for CI only.
+#
+# This file is deliberately NOT named Gemfile/PluginGemfile: Redmine's root
+# Gemfile evals plugins/*/Gemfile, so a Gemfile here would be merged into the
+# application bundle. CI points BUNDLE_GEMFILE at this file instead.
+
+source 'https://rubygems.org'
+
+gem 'rubocop', '~> 1.88.0'
+gem 'rubocop-performance', require: false
+gem 'rubocop-rails', '~> 2.34.3', require: false

@@ -1045,7 +1045,7 @@ RedmineTinymceEditor.prototype._initDraftAutosave = function(editor) {
           timeout: 5000
         });
       }
-    } catch (e) {
+    } catch (_e) {
       // Ignore storage access errors in restricted environments
     }
 
@@ -1059,7 +1059,7 @@ RedmineTinymceEditor.prototype._initDraftAutosave = function(editor) {
         if (content) {
           window.localStorage.setItem(storageKey, content);
         }
-      } catch (e) {
+      } catch (_e) {
         // Ignore quota/storage errors
       }
     }, 30000);
@@ -1076,7 +1076,7 @@ RedmineTinymceEditor.prototype._initDraftAutosave = function(editor) {
     $(form).on('submit', function() {
       try {
         window.localStorage.removeItem(storageKey);
-      } catch (e) {
+      } catch (_e) {
         // Ignore storage errors
       }
     });
